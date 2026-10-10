@@ -1,0 +1,6 @@
+# 训练集目录占位文件（内容不进 Git，见 .gitignore）
+#
+# pp_train_data.zip 解压后的内容放这里（目录名以实际解压结果为准，再回来同步本文件）。
+# 已知（团队文档 §1.3）：154 段回合视频 + 逐帧球/球员/球台 bbox，140 段 720p + 14 段 1080p。
+# ⚠ 包内自带的 manifest.json 是打包 schema（name/counts/entries），没有 "videos" 键，
+#    不能直接当 runner 的 --input；需要 A 自建适配脚本转成比赛 schema 或直接读标注文件。
