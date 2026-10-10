@@ -1,0 +1,23 @@
+# 成员 A｜远端 GPU 服务器 / 官方评测环境契约
+# ⚠ 这些是"只读事实"，不是要安装的清单。
+# 官方基础镜像：pytorch 2.1.2-ubuntu22.04-p3.10-cuda11.8（sport-base:v1）
+# 赛题规则明令：不升级 torch / numpy / onnxruntime / tensorrt（评测环境固定，无安装环节）
+# 远端已解压工程于 /mnt/storage/participant（对应容器内 /participant）
+#
+# 用途：只在需要 TensorRT 后端、真实 FPS、或模型训练时申请 GPU，并对照下表核对版本。
+
+torch==2.1.2+cu118
+numpy==1.26.4
+onnxruntime-gpu==1.18.1
+tensorrt==8.6.*
+av==12.3.0
+opencv-python==4.10.0.84
+
+# 训练额外需要（只在远端训练时用；A 训练球检测模型时再单独确认，不要污染评测镜像）
+# ultralytics   # 若复现类似 ball.onnx 的检测网络
+# albumentations
+# tensorboard
+
+# 版本自检入口（禁止修改，只运行）：
+#   python3 pingpang/scripts/check_env.py
+# 期望：torch 契约 / numpy 契约 / TensorRT / ORT CUDA EP / av·opencv / ffmpeg GPU 解码 / GPU 资源 全部 PASS

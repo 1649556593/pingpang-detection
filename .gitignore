@@ -23,3 +23,8 @@ __pycache__/
 # 本地编辑器配置
 .vscode/
 .idea/
+
+# Local virtualenv and offline wheel cache (not for VCS)
+.venv/
+wheels/
+.piptmp/

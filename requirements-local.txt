@@ -1,0 +1,27 @@
+# 成员 A｜本地 Windows 开发环境（Python 3.11）
+# 版本选择原则：与官方契约版本一致，但只装"本地能装、且 A 用得到"的部分。
+# 安装：py -3.11 -m venv .venv  →  .venv\Scripts\python -m pip install -r requirements-local.txt
+# ⚠ 不要把本文件当成评测环境依赖清单；评测环境是 sport-base:v1（pytorch 2.1.2-ubuntu22.04-p3.10-cu118），禁止升级核心包。
+
+# ── 1. A 的核心运行依赖（官方契约版本，必须一致）────────────────────────────
+numpy==1.26.4            # check_env 硬断言 1.26.4；numpy 2.x 会破坏契约
+opencv-python==4.10.0.84 # ball_detector.py 里 cv2.resize 的唯一使用者
+
+# ── 2. 本地跑通官方 runner 的依赖（只走 cpu 解码路径，不需要 GPU）──────────
+av==12.3.0               # core/decoder.py 的 CPU 路径用 PyAV 解码
+onnxruntime==1.18.1      # 本地用 CPU 版跑 ball.onnx（官方 GPU 版是 onnxruntime-gpu==1.18.1）
+
+# ── 3. A 的实验/分析工具（本地分析用，不参与评测）──────────────────────────
+onnx==1.16.2             # 读取 ball.onnx，打印真实 input/output name、shape、通道语义
+matplotlib==3.9.2        # 轨迹曲线 x(t)/y(t)、热图可视化
+scipy==1.14.1            # 轨迹拟合/插值、局部极值检测（B/C 对接也用）
+pandas==2.2.3            # 实验对照表、conf 分布统计
+tqdm==4.66.5             # 逐视频/逐帧进度
+Pillow==10.4.0           # 图片读写
+
+# ── 4. 故意不装（见 A_env_setup.md 说明）────────────────────────────────────
+# torch / torchvision      → 本地无 sm_120 可用轮子，且 A 的本地实验不需要
+# tensorrt                 → 仅远端服务器需要，且在 8.6 契约下
+# onnxruntime-gpu==1.18.1  → 不支持本地 5060 (sm_120)，装了也是回退 CPU
+# pycuda                   → 仅篮球参考实现用到，主赛题不需要
+# pyyaml / pyarrow         → 暂无使用点，需要再加
