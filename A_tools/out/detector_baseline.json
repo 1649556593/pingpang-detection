@@ -1,0 +1,105 @@
+{
+  "onnx": "E:\\work111\\pingpang-detection\\pingpang\\participant\\weights\\ball.onnx",
+  "providers": [
+    "CPUExecutionProvider"
+  ],
+  "heat_stats": {
+    "shape": [
+      3,
+      288,
+      512
+    ],
+    "min": 5.960464477539063e-08,
+    "max": 0.9769693613052368,
+    "per_channel": [
+      {
+        "ch": 0,
+        "max": 0.8937132358551025,
+        "mean": 0.001043406780809164,
+        "gt_0_7_px": 20
+      },
+      {
+        "ch": 1,
+        "max": 0.9769693613052368,
+        "mean": 0.000807379896286875,
+        "gt_0_7_px": 24
+      },
+      {
+        "ch": 2,
+        "max": 0.9452387094497681,
+        "mean": 0.0012427056208252907,
+        "gt_0_7_px": 22
+      }
+    ]
+  },
+  "e1_thresholds": [
+    {
+      "th": 0.5,
+      "mask_px": 34,
+      "cx_heat": 266.17765320767404,
+      "cy_heat": 149.57056617380752,
+      "conf": 0.9769693613052368,
+      "x_orig": 998.1661995287776,
+      "y_orig": 560.8896231517782,
+      "err_px": 502.38519042199346
+    },
+    {
+      "th": 0.6,
+      "mask_px": 27,
+      "cx_heat": 259.31948579343486,
+      "cy_heat": 146.01215544408387,
+      "conf": 0.9769693613052368,
+      "x_orig": 972.4480717253807,
+      "y_orig": 547.5455829153145,
+      "err_px": 531.3549080782853
+    },
+    {
+      "th": 0.7,
+      "mask_px": 24,
+      "cx_heat": 256.0695489139154,
+      "cy_heat": 144.08709222530152,
+      "conf": 0.9769693613052368,
+      "x_orig": 960.2608084271828,
+      "y_orig": 540.3265958448807,
+      "err_px": 545.5089080449999
+    },
+    {
+      "th": 0.8,
+      "mask_px": 22,
+      "cx_heat": 255.92476681917717,
+      "cy_heat": 144.0931441493257,
+      "conf": 0.9769693613052368,
+      "x_orig": 959.7178755719144,
+      "y_orig": 540.3492905599713,
+      "err_px": 545.9756496015782
+    },
+    {
+      "th": 0.9,
+      "mask_px": 16,
+      "cx_heat": 256.1145426447576,
+      "cy_heat": 144.1819867346134,
+      "conf": 0.9769693613052368,
+      "x_orig": 960.429534917841,
+      "y_orig": 540.6824502548002,
+      "err_px": 545.1911798488421
+    }
+  ],
+  "latency": {
+    "n": 30,
+    "mean_ms": 661.4297466672724,
+    "median_ms": 340.5110000021523,
+    "p90_ms": 1278.702899999189,
+    "model_only_fps": 2.936762688998826,
+    "threads": null,
+    "note": "本地 CPU 纯前向，不能当官方 FPS；官方口径见 run_status.performance",
+    "threads_note": "intra_op 默认最快；显式设 8/16/24 线程反而慢 5-14 倍"
+  },
+  "provenance": {
+    "generated_at": "2026-10-10T18:12:59+08:00",
+    "git_commit": "d223b24",
+    "generator": "A_tools/verify_detector.py",
+    "command": ".\\.venv\\Scripts\\python.exe -m A_tools.verify_detector --out A_tools\\out\\detector_baseline.json",
+    "env": "Python 3.11.9 / numpy 1.26.4 / onnxruntime 1.18.1 / opencv-python 4.10.0.84 (CPU only)",
+    "warning": "latency 为本地 CPU 观测值，机器负载波动可达 10 倍；117ms 为安静环境实测，本次为带载采样。不得作为官方 FPS 依据。"
+  }
+}

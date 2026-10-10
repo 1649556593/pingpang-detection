@@ -1,0 +1,208 @@
+{
+  "cache_dir": "E:\\work111\\pingpang-detection\\A_tools\\cache\\pingpang_val",
+  "conf_th": 0.75,
+  "videos_with_cache": 15,
+  "n_gt_valid": 92,
+  "with_detect": 86,
+  "no_detect": 6,
+  "low_conf": 0,
+  "detect_rate_at_gt": 0.9348,
+  "usable_rate_at_gt": 0.9348,
+  "dist_px": {
+    "median": 9.29,
+    "p90": 23.33,
+    "max": 33.35
+  },
+  "missing_at": [
+    {
+      "video_id": "v000001",
+      "frame_id": 45,
+      "gt_x": 1005.83,
+      "gt_y": 354.7
+    },
+    {
+      "video_id": "v000066",
+      "frame_id": 2,
+      "gt_x": 1033.51,
+      "gt_y": 570.87
+    },
+    {
+      "video_id": "v000066",
+      "frame_id": 83,
+      "gt_x": 1174.64,
+      "gt_y": 473.85
+    },
+    {
+      "video_id": "v000094",
+      "frame_id": 79,
+      "gt_x": 787.5,
+      "gt_y": 442.49
+    },
+    {
+      "video_id": "v000106",
+      "frame_id": 7,
+      "gt_x": 1139.24,
+      "gt_y": 486.59
+    },
+    {
+      "video_id": "v000106",
+      "frame_id": 158,
+      "gt_x": 1156.02,
+      "gt_y": 450.65
+    }
+  ],
+  "per_video": [
+    {
+      "video_id": "v000001",
+      "n_gt_valid": 6,
+      "n_gt_invalid": 1,
+      "no_detect": 1,
+      "low_conf": 0,
+      "dist_median": 5.52,
+      "dist_max": 12.82,
+      "invalid_also_missed": 1
+    },
+    {
+      "video_id": "v000010",
+      "n_gt_valid": 3,
+      "n_gt_invalid": 2,
+      "no_detect": 0,
+      "low_conf": 0,
+      "dist_median": 5.62,
+      "dist_max": 6.89,
+      "invalid_also_missed": 1
+    },
+    {
+      "video_id": "v000019",
+      "n_gt_valid": 6,
+      "n_gt_invalid": 1,
+      "no_detect": 0,
+      "low_conf": 0,
+      "dist_median": 22.14,
+      "dist_max": 33.35,
+      "invalid_also_missed": 1
+    },
+    {
+      "video_id": "v000028",
+      "n_gt_valid": 2,
+      "n_gt_invalid": 1,
+      "no_detect": 0,
+      "low_conf": 0,
+      "dist_median": 7.63,
+      "dist_max": 11.11,
+      "invalid_also_missed": 1
+    },
+    {
+      "video_id": "v000037",
+      "n_gt_valid": 4,
+      "n_gt_invalid": 0,
+      "no_detect": 0,
+      "low_conf": 0,
+      "dist_median": 10.16,
+      "dist_max": 11.49,
+      "invalid_also_missed": 0
+    },
+    {
+      "video_id": "v000038",
+      "n_gt_valid": 6,
+      "n_gt_invalid": 0,
+      "no_detect": 0,
+      "low_conf": 0,
+      "dist_median": 8.64,
+      "dist_max": 31.75,
+      "invalid_also_missed": 0
+    },
+    {
+      "video_id": "v000047",
+      "n_gt_valid": 3,
+      "n_gt_invalid": 2,
+      "no_detect": 0,
+      "low_conf": 0,
+      "dist_median": 6.48,
+      "dist_max": 8.34,
+      "invalid_also_missed": 1
+    },
+    {
+      "video_id": "v000057",
+      "n_gt_valid": 7,
+      "n_gt_invalid": 0,
+      "no_detect": 0,
+      "low_conf": 0,
+      "dist_median": 6.49,
+      "dist_max": 7.56,
+      "invalid_also_missed": 0
+    },
+    {
+      "video_id": "v000066",
+      "n_gt_valid": 7,
+      "n_gt_invalid": 1,
+      "no_detect": 2,
+      "low_conf": 0,
+      "dist_median": 16.73,
+      "dist_max": 22.36,
+      "invalid_also_missed": 1
+    },
+    {
+      "video_id": "v000075",
+      "n_gt_valid": 4,
+      "n_gt_invalid": 0,
+      "no_detect": 0,
+      "low_conf": 0,
+      "dist_median": 3.49,
+      "dist_max": 5.57,
+      "invalid_also_missed": 0
+    },
+    {
+      "video_id": "v000085",
+      "n_gt_valid": 6,
+      "n_gt_invalid": 0,
+      "no_detect": 0,
+      "low_conf": 0,
+      "dist_median": 8.79,
+      "dist_max": 32.66,
+      "invalid_also_missed": 0
+    },
+    {
+      "video_id": "v000094",
+      "n_gt_valid": 5,
+      "n_gt_invalid": 0,
+      "no_detect": 1,
+      "low_conf": 0,
+      "dist_median": 7.14,
+      "dist_max": 8.96,
+      "invalid_also_missed": 0
+    },
+    {
+      "video_id": "v000095",
+      "n_gt_valid": 15,
+      "n_gt_invalid": 2,
+      "no_detect": 0,
+      "low_conf": 0,
+      "dist_median": 17.45,
+      "dist_max": 27.81,
+      "invalid_also_missed": 1
+    },
+    {
+      "video_id": "v000106",
+      "n_gt_valid": 11,
+      "n_gt_invalid": 0,
+      "no_detect": 2,
+      "low_conf": 0,
+      "dist_median": 9.29,
+      "dist_max": 17.69,
+      "invalid_also_missed": 0
+    },
+    {
+      "video_id": "v000117",
+      "n_gt_valid": 7,
+      "n_gt_invalid": 2,
+      "no_detect": 0,
+      "low_conf": 0,
+      "dist_median": 13.35,
+      "dist_max": 24.37,
+      "invalid_also_missed": 0
+    }
+  ],
+  "sample_sufficient": true,
+  "verdict": "检测层在落点处**没有失职**（可用率≥90%、误差中位远小于 50px）⇒ 落点报不出来的责任在触台规则（C），不要靠改检测模型去救"
+}
