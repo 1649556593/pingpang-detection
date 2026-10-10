@@ -1,0 +1,13 @@
+# 行尾统一策略：写进版本库的字节永远是 LF，签出到 Windows 也保持 LF。
+# 为什么必须显式规定：本仓库有给云端 Linux 跑的 .sh 脚本；
+# 若被 autocrlf 转成 CRLF，bash 会报 "$'\r': command not found"，脚本直接跑不起来。
+* text=auto eol=lf
+
+# 二进制文件禁止任何行尾转换（否则会损坏）
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.mp4    binary
+*.onnx   binary
+*.engine binary
+*.zip    binary
