@@ -7,8 +7,10 @@
 覆盖四道关：
   1. 复现器自证      —— 离线复现必须与官方端到端产物 15/15 逐条一致
   2. 模块 vs 实验脚本 —— 新增事件必须逐条一致（防止"改了模块忘了改实验"）
-  3. 指标            —— 分视角方案必须复原到 TP/FP/FN = 82/72/10、F1 0.6667
-  4. 模块自测        —— bounce_detector.py 内置 5 个场景
+  3. 指标            —— 用官方 GT 复算，必须复原到 TP/FP/FN = 78/21/14、F1 0.8168、62.21 分
+  4. 后置过滤        —— 模块的 rev/dx/env 规则必须与独立实现逐条一致
+  5. 0° 放松峰 A/B    —— 关掉回到 76/21/16、打开到 78/21/14
+  6. 模块自测        —— bounce_detector.py 内置 6 个场景
 （训练集独立复核 `c_train_check.py` 需要标注目录，未纳入自动断言，见文档。）
 """
 
@@ -26,8 +28,9 @@ PY = sys.executable
 sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(REPO / "pingpang" / "participant"))
 
-PER_ANGLE_K = {"0": 6.0, "45": 18.0, "90": 16.0}
-EXPECT = {"tp": 78, "fp": 22, "fn": 14, "f1": 0.8125, "score": 61.688}
+# 定稿的分视角拐折阈值（与 bounce_detector.DEFAULT_CFG 一致：0°=5.0）
+PER_ANGLE_K = {"0": 5.0, "45": 18.0, "90": 16.0}
+EXPECT = {"tp": 78, "fp": 21, "fn": 14, "f1": 0.816754, "score": 62.211}
 
 
 def check(name: str, ok: bool, detail: str = "") -> bool:
@@ -80,7 +83,7 @@ def run_metrics() -> bool:
 
 
 def run_relaxed_peak_ab() -> bool:
-    """A/B 校验"0° 放松峰"这一路：关掉它必须回到 76/23/16，打开必须到 78/23/14。"""
+    """A/B 校验"0° 放松峰"这一路：关掉它必须回到 76/21/16，打开必须到 78/21/14。"""
     from c_conf_filter import build, match_count, prf
     from c_pipeline import angle_map
     from c_replay import load_baseline_pred, load_cache
@@ -105,9 +108,9 @@ def run_relaxed_peak_ab() -> bool:
 
     off = metric([])
     on = metric(["0"])
-    ok = off == (76, 22, 16) and on == (78, 22, 14)
+    ok = off == (76, 21, 16) and on == (78, 21, 14)
     return check("0° 放松峰 A/B", ok,
-                 f"关闭 {off} → 打开 {on}（期望 关闭(76,22,16) 打开(78,22,14)）")
+                 f"关闭 {off} → 打开 {on}（期望 关闭(76,21,16) 打开(78,21,14)）")
 
 
 def run_module_vs_experiment() -> bool:

@@ -9,6 +9,7 @@
     dx_rel  同上，但除以轨迹 x 的 (p90-p10)，用于跨机位迁移
     rev     拐点处水平速度是否反号（1=反号）—— 球拍击球才反号
     env     候选点与"局部下包络"的距离（px，<=0 表示它就是局部最低点）
+            窗口 = 候选点前后各 env_span 帧（与 bounce_detector 定稿的 8 一致）
     conf    检测置信度
     akink   |kink| 幅度
     spd     候选点处的图像速度（px/帧）
@@ -90,7 +91,8 @@ def extract(angle_want: str):
                 f["rev"] = 1.0 if vx_b * vx_a < 0 else 0.0
                 f["vxb"], f["vxa"] = float(vx_b), float(vx_a)
             if k is not None:
-                lo, hi = max(0, k - 12), min(len(traj), k + 13)
+                # env_span 与 bounce_detector.py 的定稿默认值保持一致（8，见其注释）
+                lo, hi = max(0, k - 8), min(len(traj), k + 9)
                 f["env"] = float(max(t[2] for t in traj[lo:hi]) - traj[k][2])
             rows.append(f)
         out[vid] = rows

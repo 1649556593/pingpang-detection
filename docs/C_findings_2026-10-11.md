@@ -135,6 +135,12 @@ FN = 31 − (新增里命中的 FN 数)
 FP = 预测总数 − TP
 ```
 
+> **（2026-10-11 更正）** 上面这个"超集通道"只在**补丁这一步**成立，是**推理用的中间工具**。
+> **最终交付版还叠加了一道后置过滤**（`BounceDetector.filter_events`，会剔除部分官方落点），
+> 所以整条流水线的准确描述是"**增 + 删**"。与官方基线逐条对比实测：
+> 删 33 条（30 条原本是误报、3 条是真点）、新增 25 条（21 命中、4 误报）
+> ⇒ 净效果 TP 61→78、FP 47→22。**别再对外说"超集"。**
+
 ---
 
 ## 5. 参数选择：分视角 + 留一法
@@ -195,24 +201,23 @@ K 是在 15 条公开视频上标的，所以必须用**完全独立**的数据�
 
 ## 7. 交付物与接入方法
 
-**新模块**：`pingpang/participant/bounce_detector.py`
+**新模块**：`pingpang/participant/bounce_detector.py`（**已接进官方 `participant/solution.py`**，
+评测入口就是它；临时适配层 `c_solution.py` 已在 2026-10-11 复核轮删除）
 
 ```python
-from .bounce_detector import BounceDetector
-
-# prepare() 里：
-self.bounce = BounceDetector(cfg.get("bounce", {}))
-
-# finish_video() 里（官方收尾**保持原样**，只追加）：
-def finish_video(self, video_meta):
-    landed = self._emit(need_future=1)
-    extra = self.bounce.extra_events(
-        self.traj, landed,
-        angle=getattr(video_meta, "angle", None),       # 框架本来就传了视角
-        image_height=getattr(video_meta, "height", None),
-    )
-    return sorted(landed + extra, key=lambda e: e.frame_id)
+# prepare():        self.bounce = BounceDetector()          # 建补丁器
+# reset():          self._held = []                         # 每视频清空
+# process_frame():  self._held += self._emit(need_future=2) # 「扣住」官方事件
+#                   return []                               # 不返回 → 不写文件
+# finish_video():   extra  = self.bounce.extra_events(self.traj, self._held, angle=…, image_height=…)
+#                   merged = sorted(self._held + extra, key=lambda e: e.frame_id)
+#                   return self.bounce.filter_events(merged, self.traj, angle=…, image_width=…)
 ```
+
+> **为什么必须"扣住不返回"**：`core/runner.py` 是**逐帧写出**的
+> （`preds += writer.write(video_id, out)`），官方事件一旦在 `process_frame` 返回
+> 就进文件了，到 `finish_video` 再想删已经来不及。超时是在**视频之间**检查的，
+> 所以"把返回推迟到视频末尾"没有副作用。
 
 - 不改 `core/`、不改 `run.py`，`_emit` 一行不动；
 - 新增事件已做「与已有落点去重（Δt≤1 且 ≤50px）」和「新增点之间 ≥10 帧间隔」；
@@ -225,11 +230,11 @@ def finish_video(self, video_meta):
 | 关卡 | 命令 | 结果 |
 |---|---|---|
 | 复现器口径自证 | `python tools/c_replay.py verify` | **15/15 条与官方端到端产物逐条完全一致** |
-| 模块 vs 实验脚本 | 逐条精确比对 | 新增事件 **46/46 完全一致**，不一致 0/15 |
-| 模块自测（无需数据） | `python pingpang/participant/bounce_detector.py` | **5/5 通过** |
-| 指标评估 | `python tools/c_eval_patch.py` | 分视角 F1 0.6667（样本内）/ 0.6502（留一法） |
+| 模块 vs 实验脚本 | 逐条精确比对 | 新增事件**逐条一致**，不一致 0/15 |
+| 模块自测（无需数据） | `python pingpang/participant/bounce_detector.py` | **6/6 通过** |
+| 指标评估（官方 GT） | `python tools/c_error_report.py` | 0° 0.8780 / 45° 0.7619 / 90° 0.8485；总分 **62.21/75** |
 | 训练集独立复核 | `python tools/c_train_check.py --ann <标注目录>` | 密度 3.93/100帧、球台命中 80.4% |
-| **一键回归（改代码后先跑）** | `python tools/c_regression.py` | 4 项全绿：复现器 15/15、模块 vs 实验 46/46、指标 82/72/10、自测 5/5 |
+| **一键回归（改代码后先跑）** | `python tools/c_regression.py` | **6/6 全绿**：复现器 15/15、发射逻辑一致、后置过滤一致、0° 放松峰 A/B、官方 GT 指标 78/21/14、自测 6/6 |
 
 配套脚本：
 
@@ -913,16 +918,19 @@ v000001 最大 **1.6 px**（PyAV 版本不同导致的解码微差，检测点�
 cd pingpang
 $env:PINGPANG_BACKEND="cpu"
 python run.py --input public_data --output <out> `
-    --solution participant.c_solution:Solution --decoder cpu
+    --solution participant.solution:Solution --decoder cpu
 ```
 
-为此新增了 **`pingpang/participant/c_solution.py`**（**新增文件，不改任何官方文件**）：
+**补丁已经直接接进 `pingpang/participant/solution.py`**（评测入口就是它，
+`run.py` 的默认 `--solution` 也是它）。改动只在 `prepare` / `reset` /
+`process_frame` / `finish_video` 四处，`_emit` 一行没动：
 
 > 关键点：`core/runner.py` 是**逐帧写出**的（`preds += writer.write(video_id, out)`），
 > 所以官方规则在 `process_frame` 阶段产生的事件一旦返回就写进文件了，
 > 到 `finish_video` 再想"过滤掉"已经来不及。
-> 因此适配层在 `process_frame` 里**扣住不返回**，等轨迹收齐后在 `finish_video`
+> 因此 `process_frame` 里把事件**扣住不返回**，等轨迹收齐后在 `finish_video`
 > 一次性返回「官方事件 + 补丁事件」经过全部过滤后的最终列表 —— 与离线流水线完全等价。
+> （超时是在**视频之间**检查的，不会中途掐断，所以这样做没有副作用。）
 
 ### 22.2 第一次实跑：发现 0° 的阈值对解码差异敏感
 
@@ -1031,3 +1039,85 @@ python run.py --input public_data --output <out> `
 
 > 说明：`D:\python\python.exe` 是本机 Python 3.13 + numpy。团队正式环境按
 > `A_tools/README_CACHE.md` 用 `.venv`（Python 3.11 + 锁定版本）。
+
+---
+
+## 24. 成员 D 独立复核的响应（2026-10-11 晚）
+
+成员 D 用**自己的工具端到端重跑**（不看 C 的结论），逐项复现了所有数字：
+0°/45°/90° = 0.8571 / 0.7619 / 0.8485、总体 0.8125、61.69 分、
+TP/FP/FN 78/22/14，**15 条视频逐条吻合**（见其 `report_verify_C.md`）。
+他提了 5 条建议，逐条处理：
+
+### 24.1 叙述更正：不是"超集"，是"增 + 删"（已改）
+
+D 指出：报告里写"官方输出一条不动、只新增"，但交付代码会把扣住的官方事件
+也过一遍 `filter_events`，**官方事件会被删**。逐条对比实测（容差 0.05→20px 结论稳定）：
+
+| 项 | 条数 |
+|---|---:|
+| 官方基线预测总数 | 108 |
+| C 定稿版总数 | 99 |
+| 基线里被**保留**的 | 75 |
+| 基线里被**删除**的 | 33（其中 **30 条原本是误报、3 条是真点**） |
+| **新增**的 | 25（其中 **21 命中、4 误报**） |
+
+⇒ 过滤器切误报 30/33、补丁加命中 21/25，代价是误删 3 个真点，净账 TP 61→78。
+**结论不变，描述已按 D 的意见更正**（本文件 §4、§7 与 `C_report` 均已改）。
+
+### 24.2 接进官方 `solution.py`（已改，并删掉 `c_solution.py`）
+
+D 提醒：评测入口是 `participant.solution:Solution`，`c_solution.py` 只是本地适配层。
+→ 已把"扣住 + 收尾统一过滤"的逻辑直接写进 `pingpang/participant/solution.py`
+（改 `prepare` / `reset` / `process_frame` / `finish_video` 四处，`_emit` 一行没动），
+**删除了 `pingpang/participant/c_solution.py`**。
+用**官方入口**端到端实跑：`status=ok`、99 行、0 非法、0 近邻重复警告，
+与离线流水线**逐项一致**（78/21/14、F1 0.8168、62.21 分）。
+
+### 24.3 `dx ≤ 200px`：D 建议改相对量 —— 实测相对量更差（负结果）
+
+- 代码里 `dx_max` **本来就已经按画面宽度归一**（`dx_max × image_width / 1920`），
+  所以**换分辨率**是安全的；D 担心的是**换机位距离**，那靠宽度归一解决不了。
+- 试了"按该视频轨迹 x 跨度归一"（唯一在测试时可得的机位代理量）：**更差**。
+  反例：v000010 的误报相对位置（0.33）比 v000019 的真点（0.68）**还靠近中位** ⇒ 相对量把两者搞反了。
+- 实测平台 `(193.5, 215.1]`（最大真点 193.5 < 阈值 ≤ 最小残留误报 215.1），200 在平台内。
+  ⇒ **保留绝对量**，并在 `bounce_detector.py` 与 `C_report` 风险清单里把它标成"最脆弱的假设"。
+
+### 24.4 顺带的真实改进：0° 包络窗口 `env_span` 12 → 8
+
+复核 D 的建议时顺手细扫了 0° 的后置过滤参数，发现 `env_span` 现行值 12 不在平台上：
+
+| env_span | 4 | 5 | 6 | **7** | **8** | **9** | **10** | 11 | 12 | 13 | 15 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 精度分 | 57.40 | 60.77 | 61.51 | **62.21** | **62.21** | **62.21** | **62.21** | 61.69 | 61.69 | 61.69 | 61.19 |
+| 0° F1 | 0.686 | 0.821 | 0.850 | **0.878** | **0.878** | **0.878** | **0.878** | 0.857 | 0.857 | 0.857 | 0.837 |
+
+- 平台 `[7,10]`，**留一法 5 折里 4 折选中 7**，取平台中心 **8**（原值 12 落在平台外）。
+- 唯一差别是 1 个误报：v000010 帧 81（±12 窗口里 env=32.7 不算贴包络，±8 窗口里 env=0.0 是最低点）。
+- **坐标注噪**（12 次平均）下 span=8 **每个噪声档都更好**：
+
+| σ | 0 | 0.3 | 0.5 | 1.0 | 2.0 |
+|---|---:|---:|---:|---:|---:|
+| span=12 | 61.69 | 60.42 | 59.73 | 57.10 | 51.59 |
+| **span=8** | **62.21** | **61.19** | **60.53** | **57.80** | **52.06** |
+
+⇒ **采纳**。定稿：0° 包络窗口 = 8 帧。
+
+### 24.5 定稿总账（官方 GT + 官方评测工具实测）
+
+| | TP | FP | FN | P | R | F1 | 精度分 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 官方基线 | 61 | 47 | 31 | 0.5648 | 0.6630 | 0.6100 | 44.05 |
+| 上一版（D 复核的 c14d1e9） | 78 | 22 | 14 | 0.7800 | 0.8478 | 0.8125 | 61.688 |
+| **本轮定稿** | **78** | **21** | **14** | **0.7879** | **0.8478** | **0.8168** | **62.211** |
+
+分视角 F1：0° **0.8780** / 45° 0.7619 / 90° 0.8485（基线 0.4167 / 0.6588 / 0.6866）。
+一键回归 `tools/c_regression.py` → **6/6 全绿**；官方入口端到端 → 99 行 / 0 错 / 0 警告 / `status=ok`。
+
+### 24.6 没有采纳 / 仍未解决
+
+1. **云端 GPU 回归**（D 建议 #3）：本机 4090 起不了云实例 ⇒ 未做，
+   照旧用"坐标注噪"对冲，并在文档里标注为**唯一未验证的致命变量**；
+2. 45° 继续调参（D 建议 #5）：**不做**，需要新信息源（球台多边形）；
+3. 残留 0° FN 的 2 个是被自家人为规则误删的真点（rev 1 个、env 1 个），
+   规则整体是净正的，**不动**（见 §17.3）。
