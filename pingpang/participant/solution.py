@@ -22,6 +22,7 @@ from core.types import Landing, RunContext, VideoMeta
 
 from .base_solution import BaseSolution
 from .ball_detector import BallDetector
+from .bounce_detector import BounceDetector
 
 
 # 保留官方原来的落点判断参数
@@ -130,10 +131,18 @@ class Solution(BaseSolution):
 
         self.last_emit = -10_000
 
+        # 7. 触台补丁 + 视角专属过滤（成员 C）
+        #    事件先"扣住"，到 finish_video 统一过滤后一次性返回：
+        #    因为 core/runner.py 是**逐帧写出**的，官方事件一旦在 process_frame
+        #    里返回就进文件了，之后无法再删。详见 bounce_detector.py 的说明。
+        self.bounce = BounceDetector()
+        self._held: list[Landing] = []
+
     def reset(self, video_meta: VideoMeta) -> None:
         self.det.reset()
         self.traj = []
         self.last_emit = -10_000
+        self._held = []
 
     def process_frame(
         self, frame_rgb, frame_meta
@@ -157,13 +166,43 @@ class Solution(BaseSolution):
                 )
             )
 
-        return self._emit(need_future=2)
+        self._held.extend(self._emit(need_future=2))
+        return []
 
     def finish_video(
         self, video_meta: VideoMeta
     ) -> list[Landing]:
 
-        return self._emit(need_future=1)
+        self._held.extend(self._emit(need_future=1))
+
+        angle = getattr(video_meta, "angle", None)
+        extra = self.bounce.extra_events(
+            self.traj,
+            list(self._held),
+            angle=angle,
+            image_height=getattr(video_meta, "height", None),
+        )
+        merged = sorted(
+            list(self._held) + list(extra),
+            key=lambda e: int(
+                e["frame_id"] if isinstance(e, dict) else e.frame_id
+            ),
+        )
+        kept = self.bounce.filter_events(
+            merged,
+            self.traj,
+            angle=angle,
+            image_width=getattr(video_meta, "width", None),
+        )
+        return [
+            e if isinstance(e, Landing)
+            else Landing(
+                frame_id=int(e["frame_id"]),
+                x=float(e["x"]),
+                y=float(e["y"]),
+            )
+            for e in kept
+        ]
 
     def _emit(self, need_future: int) -> list[Landing]:
 
