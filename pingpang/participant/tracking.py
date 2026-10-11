@@ -561,38 +561,101 @@ def filter_candidates(cands: list, pts: dict, cfg: dict | None = None) -> list:
 # ── 便捷入口：从检测日志文件构建 ────────────────────────────────────────────
 def build_from_jsonl(path: str | Path, video_id: str | None = None,
                      cfg: dict | None = None) -> TrackResult:
-    """读检测日志（每行一个 JSON，含 video_id / frame_id / x / y / conf）。
+    """读一份检测数据，构建轨迹。**两种格式自动识别**，直接吃 A 的缓存。
 
-    日志里缺哪一帧就代表那一帧没检测到球。
+    支持：
+      1) A 的检测缓存（推荐，A_tools/cache/...）：首行是表头
+         {"cache_version":1,"video_id":"v000001","n_frames":125,...}
+         之后每行 {"fid":2,"x":..,"y":..,"conf":..} 或 {"fid":0,"none":1}
+         ⚠ fid 对应**真实帧 fid-1**（官方检测器滞后 1 帧），这里会自动换算。
+      2) 逐帧检测日志：{"video_id":..,"frame_id":..,"x":..,"y":..,"conf":..,"observed":..}
+         没检测到的帧可以直接不出现在文件里，或写 "observed": false。
     """
-    by_video: dict[str, dict[int, tuple[float, float, float]]] = {}
-    for line in Path(path).read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if not line:
-            continue
-        rec = json.loads(line)
-        vid = str(rec.get("video_id", ""))
+    vid, n_frames, pts = load_detections(path, video_id)
+    tb = TrajectoryBuilder(video_id=vid, n_frames=n_frames, cfg=cfg)
+    for f in sorted(pts):
+        tb.add(f, *pts[f])
+    return tb.finalize()
+
+
+def load_detections(path: str | Path, video_id: str | None = None):
+    """读检测数据 → (video_id, n_frames 或 None, {frame: (x, y, conf)})。
+
+    自动识别 A 的缓存格式与通用逐帧日志格式（见 build_from_jsonl 的说明）。
+    缓存格式会把 fid 换算成真实帧号 fid-1。
+    """
+    lines = [s for s in Path(path).read_text(encoding="utf-8").splitlines() if s.strip()]
+    if not lines:
+        return (video_id or ""), None, {}
+
+    pts: dict[int, tuple[float, float, float]] = {}
+    head = json.loads(lines[0])
+
+    if isinstance(head, dict) and "cache_version" in head:
+        # ── A 的检测缓存格式 ──
+        vid = str(head.get("video_id", video_id or ""))
+        n_frames = head.get("n_frames")
         if video_id is not None and vid != video_id:
+            return vid, n_frames, {}
+        for line in lines[1:]:
+            rec = json.loads(line)
+            raw = int(rec.get("fid", 0))
+            frame = raw - 1                      # ★ 滞后 1 帧，换算成真实帧号
+            if frame < 0 or rec.get("none"):
+                continue
+            if "x" not in rec:
+                continue
+            pts[frame] = (float(rec["x"]), float(rec["y"]),
+                          float(rec.get("conf", 1.0)))
+        return vid, (int(n_frames) if n_frames else None), pts
+
+    # ── 通用逐帧日志格式（首行就是数据行） ──
+    vid = video_id or ""
+    for line in lines:
+        rec = json.loads(line)
+        v = str(rec.get("video_id", video_id or ""))
+        if video_id is not None and v != video_id:
+            continue
+        if not vid or (vid != v and video_id is None):
+            # 未指定 video_id 时，取第一条记录的视频（也可以在调用处先筛）
+            vid = v
+        if v != vid:
             continue
         if rec.get("observed", True) is False or "x" not in rec:
-            by_video.setdefault(vid, {})
             continue
-        by_video.setdefault(vid, {})[int(rec["frame_id"])] = (
-            float(rec["x"]), float(rec["y"]), float(rec.get("conf", 1.0)))
-    target = video_id if video_id is not None else (
-        max(by_video, key=lambda k: len(by_video[k])) if by_video else "")
-    tb = TrajectoryBuilder(video_id=target, cfg=cfg)
-    for f, (x, y, c) in by_video.get(target, {}).items():
-        tb.add(f, x, y, c)
-    return tb.finalize()
+        pts[int(rec["frame_id"])] = (float(rec["x"]), float(rec["y"]),
+                                     float(rec.get("conf", 1.0)))
+    return vid, None, pts
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="轨迹重建（B 模块）")
-    ap.add_argument("--log", required=True, help="逐帧检测日志 jsonl")
+    ap.add_argument("--log", required=True,
+                    help="检测数据：A 的缓存文件/目录，或逐帧检测日志 jsonl")
     ap.add_argument("--out", default=None, help="输出轨迹 jsonl")
     ap.add_argument("--video", default=None, help="只看指定 video_id")
     a = ap.parse_args(argv)
+
+    src = Path(a.log)
+    if src.is_dir():
+        # 一次跑完整个缓存目录（例如 A_tools/cache/pingpang_val/public）
+        files = sorted(src.glob("*.jsonl"))
+        if not files:
+            print("目录里没有 jsonl: %s" % src)
+            return 1
+        chunks = []
+        for f in files:
+            res = build_from_jsonl(f, a.video)
+            s = res.summary()
+            print("%-10s 点 %-4d 实测 %-4d 插值 %-3d 缺口 %-3d(疑触台 %-2d) 跳点 %-2d 段 %d"
+                  % (res.video_id, s["points"], s["observed"], s["interp"],
+                     s["gaps"], s["gaps_possible_bounce"],
+                     s["rejected_spikes"], s["segments"]))
+            chunks.append(res.to_jsonl())
+        if a.out:
+            Path(a.out).write_text("".join(chunks), encoding="utf-8")
+            print("\n已写出 %d 条视频的轨迹 -> %s" % (len(files), a.out))
+        return 0
 
     res = build_from_jsonl(a.log, a.video)
     print(json.dumps(res.summary(), ensure_ascii=False, indent=1))
