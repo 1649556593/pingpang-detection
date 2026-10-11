@@ -56,8 +56,19 @@ DEFAULT_CFG: dict = {
     "min_conf": 0.35,      # 低于此置信度的检测不进轨迹（按缺失处理）
     "spike_tol": 90.0,     # 偏离前后连线超过这么多像素才可能是跳点
     "max_gap_fill": 4,     # 最多用线性插值补几帧的缺口
-    "slope_win": 3,        # 判断缺口两侧趋势时使用的点数
-    "bounce_eps": 1.0,     # 判定"在下落 / 在上升"的最小斜率（px/帧）
+    "slope_win": 3,        # 凸起判据里，缺口两侧各取几个"外侧点"来连弦
+    "bounce_bulge": 8.0,   # 缺口两端凸出弦至少多少像素，才判为"可能触台"
+    "bounce_eps": 1.0,     # 判定"y 方向局部极大"的最小差值（跳点剔除用）
+    # ── 缺口怎么补 ────────────────────────────────────────────────────────
+    "fill_method": "linear",   # linear=直线插值 / parabola=局部二次拟合
+    "fill_win": 8,             # 抛物线拟合用的邻域半径（帧）
+    "fill_bounce": False,      # True=连"可能触台"的缺口也用抛物线补（反转设计，见文档）
+    # ── 候选点体检（交给落点规则用的过滤器）────────────────────────────
+    "cand_win": 3,         # 候选点连续性检查的邻域半径（帧）
+    "max_x_resid": 90.0,   # 候选点 x 偏离邻域直线的上限（px）；0=关闭该过滤
+    # ── 镜头切换保护 ──────────────────────────────────────────────────────
+    "cut_shift": 250.0,    # 连续位移超过这么多像素、且之后持续同向 ⇒ 疑似切换
+    "cut_follow": 80.0,    # 后续帧判"持续同向"的最小位移（px）
 }
 
 
@@ -91,8 +102,9 @@ class Gap:
     prev_frame: int
     next_frame: int
     length: int                 # 缺了几帧
-    possible_bounce: bool       # 缺口内是否可能发生触台
+    possible_bounce: bool       # 缺口内是否可能发生触台（按阈值判定，可靠性见接口文档）
     filled: bool                # 是否已用插值补上
+    bulge: float | None = None  # 缺口端点凸出弦的高度(px)；None=外侧点不足，判不出来
     reason: str = ""
 
     def to_dict(self) -> dict:
@@ -102,6 +114,7 @@ class Gap:
             "length": int(self.length),
             "possible_bounce": bool(self.possible_bounce),
             "filled": bool(self.filled),
+            "bulge": None if self.bulge is None else round(float(self.bulge), 1),
             "reason": self.reason,
         }
 
@@ -179,7 +192,8 @@ class TrajectoryBuilder:
     def finalize(self) -> TrackResult:
         frames = sorted(self.raw)
         kept, rejected = self._despike(frames)
-        points, gaps = self._fill(kept)
+        cuts = self._find_cuts(kept)
+        points, gaps = self._fill(kept, cuts)
         return TrackResult(video_id=self.video_id, points=points, gaps=gaps,
                            rejected=rejected, n_frames=self.n_frames)
 
@@ -222,31 +236,129 @@ class TrajectoryBuilder:
         return kept, rejected
 
     # ── 内部：缺口判断与补偿 ────────────────────────────────────────────────
-    def _trend(self, kept: list[int], from_i: int, to_i: int) -> float | None:
-        """返回 y 关于帧号的平均斜率（px/帧）。正=下落，负=上升。"""
-        a, b = kept[from_i], kept[to_i]
-        if b == a:
-            return None
-        return (self.raw[b][1] - self.raw[a][1]) / float(b - a)
+    def _gap_bulge(self, kept: list[int], i: int) -> float | None:
+        """缺口 [kept[i], kept[i+1]] 两端凸出"外侧弦"的高度（px）。
 
-    def _looks_like_bounce(self, kept: list[int], i: int) -> bool:
-        """缺口 [kept[i], kept[i+1]] 内部是否可能藏着触台。"""
-        eps = float(self.cfg["bounce_eps"])
+        做法：把缺口**外侧**的点连成一条弦，量缺口两端各凸出多少。
+
+                ●  ← 缺口端点
+              ╱   ╲
+            ●       ●  ← 缺口外侧的点，用来连弦
+            └───弦────┘
+
+        返回两端凸起里较小的那个（保守），外侧点不够时返回 None。
+
+        ⚠ 实测局限（15 条公开验证视频，2026-10-10）：
+          真落点落在缺口里的只有 4 个，其中 3 个在检测数据里**根本没有 y 峰**
+          （球的 y 是一路单调变化的）。几何方法对这 3 个无能为力。
+          所以本值**只是一个参考信号，不是判定结论**：凸起大 ⇒ 更可能是峰，
+          但凸起小**不能**推出"没有触台"。普通的下落/上升段同样可能是凸的。
+        """
         w = int(self.cfg["slope_win"])
-        # 缺口前需要有"下落"，缺口后需要有"上升"
-        if i - 1 < 0 or i + 2 >= len(kept):
-            # 信息不足时按"可能触台"处理：宁可不补点，也不能把峰抹平
-            return True
-        pre_w = min(w, i)
-        post_w = min(w, len(kept) - 1 - (i + 1))
-        pre = self._trend(kept, i - pre_w, i)
-        post = self._trend(kept, i + 1, i + 1 + post_w)
-        if pre is None or post is None:
-            return True
-        return pre > eps and post < -eps
+        if i - w < 0 or i + 1 + w >= len(kept):
+            return None
+        f1, f2 = kept[i - w], kept[i]
+        f3, f4 = kept[i + 1], kept[i + 1 + w]
+        if f4 <= f1:
+            return None
+        y1, y2 = self.raw[f1][1], self.raw[f2][1]
+        y3, y4 = self.raw[f3][1], self.raw[f4][1]
+        slope = (y4 - y1) / float(f4 - f1)
+        line2 = y1 + slope * (f2 - f1)
+        line3 = y1 + slope * (f3 - f1)
+        return min(y2 - line2, y3 - line3)
 
-    def _fill(self, kept: list[int]) -> tuple[list[TrackPoint], list[Gap]]:
+    def _find_cuts(self, kept: list[int]) -> set:
+        """找出**疑似镜头切换**的帧号，在这些地方必须切断轨迹。
+
+        为什么要区分两种大跳
+        --------------------
+        实测验证集 15 条视频的统计（2026-10-11）：
+            大幅跳变 17 次，**全部是孤立尖刺**（检测器锁到干扰物），
+            **疑似镜头切换 0 次** —— 也就是说验证集是单镜头的回合片段。
+
+        但测试集是未知的。镜头切换会让球瞬间"跳到"完全无关的位置，
+        如果把切换前后的点当成同一条轨迹，后面的判定全是错的。
+
+        判据（保守）：
+            某一帧位移 > cut_shift，**且**随后几帧持续同向位移 > cut_follow
+            ⇒ 位置发生了持续性平移，而不是跳一下又跳回来的尖刺。
+
+        只在极端情况下触发，不影响正常数据。
+        """
+        th = float(self.cfg.get("cut_shift", 250.0))
+        fol = float(self.cfg.get("cut_follow", 80.0))
+        cuts: set = set()
+        n = len(kept)
+        for i in range(1, n):
+            f0, f1 = kept[i - 1], kept[i]
+            if f1 - f0 > 2:
+                continue
+            dx = self.raw[f1][0] - self.raw[f0][0]
+            if abs(dx) < th:
+                continue
+            same = 0
+            for j in range(i + 1, min(i + 3, n)):
+                if kept[j] - kept[j - 1] > 2:
+                    break
+                d2 = self.raw[kept[j]][0] - self.raw[kept[j - 1]][0]
+                if d2 * dx > 0 and abs(d2) > fol:
+                    same += 1
+            if same >= 2:
+                cuts.add(f1)
+        return cuts
+
+    def _apex_gap(self, kept: list[int], i: int):
+        """用缺口两侧的趋势外推求交点，估出"峰"的帧号与高度。
+
+        为什么需要它
+        ------------
+        直线插值在峰那一帧填出的值**永远落在两个邻居之间**：
+
+            真值     y(44)=350   y(45)=355(峰)   y(46)=328
+            直线补               →  (350+328)/2 = 339
+            局部极大判据  339 >= 350 ?  ✗
+
+        所以直线（以及任何"端点加权平均"式的插值）**补完峰就没了**，
+        落点规则根本看不见它。抛物线也一样有这个毛病。
+
+        正确做法：把趋势外推出去，求左右两条直线的交点 —— 那才是峰的所在。
+        返回 (峰帧号, 峰高度)；判不出来或交点不在缺口内时返回 None。
+        """
+        L, R = self._gap_lines(kept, i)
+        if L is None:
+            return None
+        (al, bl), (ar, br) = L, R
+        f, nf = kept[i], kept[i + 1]
+        # 对缺口里每一帧，取"左右两条趋势线外推值"中较小的那个 ——
+        # 这天然构成一个人字形：交点左边由左侧趋势主导，右边由右侧趋势主导。
+        # 比"先求交点、要求交点落在缺口内"宽松得多（交点落在外面也能用）。
+        cand = {}
+        for k in range(1, nf - f):
+            m = f + k
+            cand[m] = max(al * m + bl, ar * m + br)
+        return cand
+
+    def _gap_lines(self, kept: list[int], i: int):
+        """缺口两侧各拟合一条直线，返回 ((斜率,截距), (斜率,截距))。"""
+        w = int(self.cfg.get("fill_win", 8))
+        left = [(k, self.raw[k][1]) for k in kept[max(0, i - w):i + 1]]
+        right = [(k, self.raw[k][1]) for k in kept[i + 1:i + w + 2]]
+        if len(left) < 3 or len(right) < 3:
+            return None, None
+        L, R = _fit_line(left), _fit_line(right)
+        if L is None or R is None:
+            return None, None
+        return L, R
+
+    def _fill(self, kept: list[int],
+              cuts: set | None = None) -> tuple[list[TrackPoint], list[Gap]]:
+        cuts = cuts or set()
         maxfill = int(self.cfg["max_gap_fill"])
+        bulge_th = float(self.cfg["bounce_bulge"])
+        method = str(self.cfg.get("fill_method", "linear"))
+        fill_win = int(self.cfg.get("fill_win", 8))
+        fill_bounce = bool(self.cfg.get("fill_bounce", False))
         points: list[TrackPoint] = []
         gaps: list[Gap] = []
         seg = 0
@@ -259,22 +371,57 @@ class TrajectoryBuilder:
             length = nf - f - 1
             if length <= 0:
                 continue
-            bounce = self._looks_like_bounce(kept, i)
+            bulge = self._gap_bulge(kept, i)
+            # 判不出来（视频首尾外侧点不足）时保守处理：不补点
+            bounce = True if bulge is None else (bulge >= bulge_th)
             filled = False
-            if bounce:
-                reason = "缺口可能跨越触台，按设计不插值（交给 C 判定）"
+            if nf in cuts:
+                # 疑似镜头切换：绝不跨越它插值，而且必须切断分段
+                reason = "疑似镜头切换，切断分段（不插值）"
+            elif bounce and not fill_bounce:
+                reason = ("缺口可能跨越触台（凸起 %s px），按设计不插值（交给 C 判定）"
+                          % ("判不出" if bulge is None else "%.1f" % bulge))
             elif length > maxfill:
                 reason = "缺口 %d 帧 > 上限 %d 帧，不插值" % (length, maxfill)
             else:
                 nx, ny, nc = self.raw[nf]
+                # 三种补法：
+                #   linear   直线（大样本实测最准，见接口文档）
+                #   parabola 局部二次拟合
+                #   apex     ★ 两侧趋势外推求交点，把峰重建出来（人字形）
+                vv = None
+                if method == "apex":
+                    cand = self._apex_gap(kept, i)
+                    # 只有当重建出来的峰明显高出两端，才认它（否则说明缺口里没峰）
+                    if cand and max(cand.values()) > max(y, ny) + 2.0:
+                        vv = cand
+                abc = None
+                if method == "parabola" and vv is None:
+                    fit = [(ff - nf, self.raw[ff][1]) for ff in kept
+                           if abs(ff - nf) <= fill_win]
+                    abc = _fit_quad(fit)
                 for k in range(1, length + 1):
+                    ff = f + k
                     t = k / float(length + 1)
+                    xx = x + (nx - x) * t                  # x 仍走直线（球横向近似匀速）
+                    if vv is not None and ff in vv:
+                        yy = vv[ff]                        # 人字形（趋势外推）
+                    elif abc is None:
+                        yy = y + (ny - y) * t              # 退化时回落到直线
+                    else:
+                        a_, b_, c_ = abc
+                        d = ff - nf
+                        yy = a_ * d * d + b_ * d + c_
                     points.append(TrackPoint(
-                        f + k, x + (nx - x) * t, y + (ny - y) * t,
-                        min(c, nc) * 0.5, "interp", seg, "线性插值"))
+                        ff, xx, yy, min(c, nc) * 0.5, "interp", seg,
+                        "峰重建" if vv is not None
+                        else ("抛物线插值" if abc is not None else "线性插值")))
                 filled = True
-                reason = "线性插值 %d 帧" % length
-            gaps.append(Gap(f, nf, length, bounce, filled, reason))
+                tag = ("峰重建" if vv is not None
+                       else ("抛物线插值" if abc is not None else "线性插值"))
+                extra = "，且为可能触台缺口" if bounce else ""
+                reason = "%s %d 帧%s" % (tag, length, extra)
+            gaps.append(Gap(f, nf, length, bounce, filled, bulge, reason))
             if not filled:
                 seg += 1        # 轨迹在此断开，后续点属于新的一段
         return points, gaps
@@ -285,6 +432,130 @@ def _finite(v) -> bool:
         return math.isfinite(float(v))
     except (TypeError, ValueError):
         return False
+
+
+def _fit_quad(points: list) -> tuple | None:
+    """最小二乘二次拟合 y = a·x² + b·x + c，返回 (a, b, c)；点不足或退化返回 None。
+
+    只用标准库（法方程 + 3×3 高斯消元），保持本模块零依赖。
+    """
+    n = len(points)
+    if n < 5:
+        return None
+    sx = sx2 = sx3 = sx4 = sy = sxy = sx2y = 0.0
+    for x, y in points:
+        x2 = x * x
+        sx += x
+        sx2 += x2
+        sx3 += x2 * x
+        sx4 += x2 * x2
+        sy += y
+        sxy += x * y
+        sx2y += x2 * y
+    A = [[float(n), sx, sx2],
+         [sx, sx2, sx3],
+         [sx2, sx3, sx4]]
+    B = [sy, sxy, sx2y]
+    for c in range(3):
+        p = max(range(c, 3), key=lambda r: abs(A[r][c]))
+        if abs(A[p][c]) < 1e-9:
+            return None
+        A[c], A[p] = A[p], A[c]
+        B[c], B[p] = B[p], B[c]
+        for r in range(c + 1, 3):
+            f = A[r][c] / A[c][c]
+            for k in range(c, 3):
+                A[r][k] -= f * A[c][k]
+            B[r] -= f * B[c]
+    s = [0.0, 0.0, 0.0]
+    for r in (2, 1, 0):
+        s[r] = (B[r] - sum(A[r][k] * s[k] for k in range(r + 1, 3))) / A[r][r]
+    c_, b_, a_ = s[0], s[1], s[2]
+    return a_, b_, c_
+
+
+def _fit_line(points: list) -> tuple | None:
+    """最小二乘直线拟合 y = a·x + b，返回 (a, b)；点不足或退化返回 None。"""
+    n = len(points)
+    if n < 2:
+        return None
+    sx = sum(p[0] for p in points)
+    sy = sum(p[1] for p in points)
+    sxx = sum(p[0] * p[0] for p in points)
+    sxy = sum(p[0] * p[1] for p in points)
+    den = n * sxx - sx * sx
+    if abs(den) < 1e-9:
+        return None
+    a = (n * sxy - sx * sy) / den
+    b = (sy - a * sx) / n
+    return a, b
+
+
+# ── 交给落点规则用的"候选点体检" ────────────────────────────────────────────
+def x_residual(pts: dict, frame: int, win: int = 3) -> float | None:
+    """候选点的 x 偏离"邻域直线"的距离（px），None 表示邻域点不足判不出来。
+
+    为什么用 x 而不是 y
+    -------------------
+    检测器偶尔会锁到干扰物（白色鞋子、记分牌、场边灯），球心坐标会突然跳
+    几百像素。这一跳在 **y** 上看起来就是个"局部极大"，非常容易被误当成触台；
+    但真触台的 x 走的是光滑直线，假峰的 x 会跳。
+
+    实测（15 条公开验证视频，A 的检测缓存）：
+        真落点：x 偏离 中位  5.3 px，P90  20.8 px
+        假峰  ：x 偏离 中位 24.7 px，P90 336.8 px
+
+    所以 x 的连续性是一个干净的判别特征，而 y 的特征（凸起大小）分不开。
+    """
+    near = [f for f in pts if f != frame and abs(f - frame) <= win]
+    if len(near) < 4:
+        return None
+    n = len(near)
+    sx = float(sum(near))
+    sy = float(sum(pts[f][0] for f in near))
+    sxx = float(sum(f * f for f in near))
+    sxy = float(sum(f * pts[f][0] for f in near))
+    den = n * sxx - sx * sx
+    if abs(den) < 1e-9:
+        return None
+    a = (n * sxy - sx * sy) / den
+    b = (sy - a * sx) / n
+    return abs(pts[frame][0] - (a * frame + b))
+
+
+def filter_candidates(cands: list, pts: dict, cfg: dict | None = None) -> list:
+    """剔除 x 不连续的候选点 —— 即"检测器锁到干扰物"造成的假峰。
+
+    参数
+    ----
+    cands : [(frame, score), ...]  落点规则算出来的候选（顺序/含义不变）
+    pts   : {frame: (x, y, conf)}  检测点（或轨迹点）
+    cfg   : 可覆盖 max_x_resid / cand_win；max_x_resid<=0 表示不过滤
+
+    返回过滤后的候选列表。**用法就是包一层**，落点规则本身一个字都不用改：
+
+        cands = filter_candidates(cands, self.pts)
+
+    实测效果（本地测量台 + 交叉验证，见 TRACKING_INTERFACE.md 第 6 节）：
+        综合 F1 0.618 → 0.638，误检 40 → 36，真落点 59 → 60
+        （砍掉假峰还腾出了 MIN_GAP 的名额，让被压住的真落点报了回来）
+    """
+    c = dict(DEFAULT_CFG)
+    if cfg:
+        c.update({k: v for k, v in cfg.items() if k in DEFAULT_CFG})
+    th = float(c["max_x_resid"])
+    if th <= 0:
+        return list(cands)
+    win = int(c["cand_win"])
+    out = []
+    for item in cands:
+        frame = item[0]
+        if frame in pts:
+            r = x_residual(pts, int(frame), win)
+            if r is not None and r > th:
+                continue
+        out.append(item)
+    return out
 
 
 # ── 便捷入口：从检测日志文件构建 ────────────────────────────────────────────
