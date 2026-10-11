@@ -23,3 +23,9 @@ __pycache__/
 # 本地编辑器配置
 .vscode/
 .idea/
+
+# Docker image archives
+*.tar
+
+# Local evaluation results
+/results/
