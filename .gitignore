@@ -1,31 +1,85 @@
-# Python
+# ---------- 一、Python 运行产物（随时能重新生成）----------
 __pycache__/
 *.pyc
+*.py[cod]
+*$py.class
 .pytest_cache/
+.mypy_cache/
+*.egg-info/
 
-# 数据集和运行结果
+# 虚拟环境：每个人机器上的环境不一样，谁用谁本地建
+.venv/
+venv/
+env/
+
+# Jupyter 检查点
+.ipynb_checkpoints/
+
+
+# ---------- 二、数据集与运行结果（体积大，且 public_data 里含标准答案 GT）----------
 **/public_data/
 **/input/
 **/output/
 *.mp4
+*.avi
+*.mov
+*.mkv
 *.zip
 
-# 大型训练权重和推理缓存
+# 官方训练集压缩包（几个 GB，放本地或云盘，不进 Git）
+pp_train_data.zip
+*train_data*.zip
+
+
+# ---------- 三、运行输出与临时文件 ----------
+# debug/ 是成员 C 离线实验用的逐帧检测表，本机生成、可以重新产出
+debug/
+*.log
+run.log
+run_status.json
+*.tmp
+*.swp
+*.swo
+
+
+# ---------- 四、大型训练权重与推理缓存 ----------
 *.pt
 *.pth
+*.ckpt
 *.engine
 *.plan
+*.trt
+checkpoints/
+runs/
 
-# 临时文件
-*.log
-*.tmp
 
-# 本地编辑器配置
+# ---------- 五、本地实验中间产物（换台机器重新生成即可）----------
+tools/out/
+experiments/local/
+
+
+# ---------- 六、编辑器与系统垃圾文件 ----------
 .vscode/
 .idea/
+.vs/
+Thumbs.db
+desktop.ini
+.DS_Store
 
-# Docker image archives
+
+# ---------- 七、密钥与隐私（一旦提交出去很难收回）----------
+*.pem
+*.key
+.env
+.env.*
+token*.txt
+*_secret*
+*_credential*
+
+
+# ---------- 八、Docker 镜像归档 ----------
 *.tar
 
-# Local evaluation results
+
+# ---------- 九、本地评测结果 ----------
 /results/
