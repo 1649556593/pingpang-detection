@@ -1,0 +1,2778 @@
+{
+  "cache": "A_tools/cache/pingpang_val",
+  "window": 4,
+  "n_fn": 31,
+  "causes": {
+    "NO_DETECT": 5,
+    "NO_LOCAL_MAX": 22,
+    "LOCAL_MAX_BUT_NOT_EMITTED": 4
+  },
+  "rows": [
+    {
+      "video_id": "v000001",
+      "gt_frame": 45,
+      "gt_xy": [
+        1005.83,
+        354.7
+      ],
+      "traj_nearby": [
+        {
+          "fid": 42,
+          "x": 987.36,
+          "y": 361.85,
+          "conf": 0.86
+        },
+        {
+          "fid": 43,
+          "x": 992.96,
+          "y": 352.71,
+          "conf": 0.82
+        },
+        {
+          "fid": 44,
+          "x": 999.05,
+          "y": 350.35,
+          "conf": 0.81
+        },
+        {
+          "fid": 46,
+          "x": 1011.32,
+          "y": 327.93,
+          "conf": 0.94
+        },
+        {
+          "fid": 47,
+          "x": 1016.78,
+          "y": 302.52,
+          "conf": 0.95
+        },
+        {
+          "fid": 48,
+          "x": 1024.11,
+          "y": 280.84,
+          "conf": 0.93
+        },
+        {
+          "fid": 49,
+          "x": 1031.6,
+          "y": 262.74,
+          "conf": 0.89
+        }
+      ],
+      "cause": "NO_DETECT"
+    },
+    {
+      "video_id": "v000001",
+      "gt_frame": 66,
+      "gt_xy": [
+        927.95,
+        354.8
+      ],
+      "traj_nearby": [
+        {
+          "fid": 62,
+          "x": 1005.45,
+          "y": 383.74,
+          "conf": 0.95
+        },
+        {
+          "fid": 63,
+          "x": 983.52,
+          "y": 364.94,
+          "conf": 0.95
+        },
+        {
+          "fid": 64,
+          "x": 964.29,
+          "y": 353.52,
+          "conf": 0.9
+        },
+        {
+          "fid": 65,
+          "x": 945.48,
+          "y": 350.26,
+          "conf": 0.89
+        },
+        {
+          "fid": 66,
+          "x": 927.07,
+          "y": 349.86,
+          "conf": 0.89
+        },
+        {
+          "fid": 67,
+          "x": 909.96,
+          "y": 310.77,
+          "conf": 0.98
+        },
+        {
+          "fid": 68,
+          "x": 893.76,
+          "y": 275.25,
+          "conf": 0.98
+        },
+        {
+          "fid": 69,
+          "x": 878.15,
+          "y": 245.98,
+          "conf": 0.96
+        },
+        {
+          "fid": 70,
+          "x": 862.46,
+          "y": 223.19,
+          "conf": 0.91
+        }
+      ],
+      "n_traj_pass_conf": 9,
+      "cause": "NO_LOCAL_MAX",
+      "gate_fail": [
+        {
+          "fid": 63,
+          "local_max": false,
+          "fall_px": -18.8,
+          "rise_px": 11.42
+        },
+        {
+          "fid": 64,
+          "local_max": false,
+          "fall_px": -11.42,
+          "rise_px": 3.26
+        },
+        {
+          "fid": 65,
+          "local_max": false,
+          "fall_px": -3.26,
+          "rise_px": 0.4
+        },
+        {
+          "fid": 66,
+          "local_max": false,
+          "fall_px": -0.4,
+          "rise_px": 39.09
+        },
+        {
+          "fid": 67,
+          "local_max": false,
+          "fall_px": -39.09,
+          "rise_px": 35.51
+        },
+        {
+          "fid": 68,
+          "local_max": false,
+          "fall_px": -35.51,
+          "rise_px": 29.27
+        },
+        {
+          "fid": 69,
+          "local_max": false,
+          "fall_px": -29.27,
+          "rise_px": 22.8
+        }
+      ]
+    },
+    {
+      "video_id": "v000001",
+      "gt_frame": 76,
+      "gt_xy": [
+        957.97,
+        460.37
+      ],
+      "traj_nearby": [
+        {
+          "fid": 72,
+          "x": 884.93,
+          "y": 268.09,
+          "conf": 0.97
+        },
+        {
+          "fid": 73,
+          "x": 906.07,
+          "y": 318.79,
+          "conf": 0.83
+        },
+        {
+          "fid": 74,
+          "x": 918.59,
+          "y": 355.08,
+          "conf": 0.96
+        },
+        {
+          "fid": 75,
+          "x": 937.5,
+          "y": 409.86,
+          "conf": 0.97
+        },
+        {
+          "fid": 76,
+          "x": 955.92,
+          "y": 455.25,
+          "conf": 0.88
+        },
+        {
+          "fid": 77,
+          "x": 976.15,
+          "y": 467.23,
+          "conf": 0.87
+        },
+        {
+          "fid": 78,
+          "x": 994.75,
+          "y": 480.3,
+          "conf": 0.83
+        }
+      ],
+      "n_traj_pass_conf": 7,
+      "cause": "NO_LOCAL_MAX",
+      "gate_fail": [
+        {
+          "fid": 73,
+          "local_max": false,
+          "fall_px": 50.7,
+          "rise_px": -36.29
+        },
+        {
+          "fid": 74,
+          "local_max": false,
+          "fall_px": 36.29,
+          "rise_px": -54.79
+        },
+        {
+          "fid": 75,
+          "local_max": false,
+          "fall_px": 54.79,
+          "rise_px": -45.38
+        },
+        {
+          "fid": 76,
+          "local_max": false,
+          "fall_px": 45.38,
+          "rise_px": -11.98
+        },
+        {
+          "fid": 77,
+          "local_max": false,
+          "fall_px": 11.98,
+          "rise_px": -13.07
+        }
+      ]
+    },
+    {
+      "video_id": "v000001",
+      "gt_frame": 87,
+      "gt_xy": [
+        1103.54,
+        345.93
+      ],
+      "traj_nearby": [
+        {
+          "fid": 83,
+          "x": 1066.84,
+          "y": 371.33,
+          "conf": 0.9
+        },
+        {
+          "fid": 84,
+          "x": 1076.21,
+          "y": 354.4,
+          "conf": 0.85
+        },
+        {
+          "fid": 87,
+          "x": 1103.59,
+          "y": 335.52,
+          "conf": 0.8
+        },
+        {
+          "fid": 88,
+          "x": 1110.32,
+          "y": 299.33,
+          "conf": 0.91
+        },
+        {
+          "fid": 89,
+          "x": 1119.37,
+          "y": 258.73,
+          "conf": 0.72
+        },
+        {
+          "fid": 91,
+          "x": 1098.8,
+          "y": 249.43,
+          "conf": 0.86
+        }
+      ],
+      "n_traj_pass_conf": 5,
+      "cause": "NO_LOCAL_MAX",
+      "gate_fail": [
+        {
+          "fid": 84,
+          "local_max": false,
+          "fall_px": -16.93,
+          "rise_px": 18.89
+        },
+        {
+          "fid": 87,
+          "local_max": false,
+          "fall_px": -18.89,
+          "rise_px": 36.18
+        },
+        {
+          "fid": 88,
+          "local_max": false,
+          "fall_px": -36.18,
+          "rise_px": 49.9
+        }
+      ]
+    },
+    {
+      "video_id": "v000010",
+      "gt_frame": 25,
+      "gt_xy": [
+        1066.33,
+        443.53
+      ],
+      "traj_nearby": [
+        {
+          "fid": 21,
+          "x": 1141.99,
+          "y": 454.3,
+          "conf": 0.83
+        },
+        {
+          "fid": 22,
+          "x": 1125.99,
+          "y": 447.09,
+          "conf": 0.93
+        },
+        {
+          "fid": 23,
+          "x": 1107.71,
+          "y": 443.59,
+          "conf": 0.93
+        },
+        {
+          "fid": 24,
+          "x": 1090.72,
+          "y": 441.69,
+          "conf": 0.93
+        },
+        {
+          "fid": 25,
+          "x": 1073.15,
+          "y": 442.54,
+          "conf": 0.93
+        },
+        {
+          "fid": 26,
+          "x": 1056.96,
+          "y": 428.78,
+          "conf": 0.95
+        },
+        {
+          "fid": 27,
+          "x": 1041.68,
+          "y": 410.31,
+          "conf": 0.95
+        },
+        {
+          "fid": 28,
+          "x": 1027.39,
+          "y": 395.04,
+          "conf": 0.93
+        },
+        {
+          "fid": 29,
+          "x": 1013.37,
+          "y": 382.27,
+          "conf": 0.93
+        }
+      ],
+      "n_traj_pass_conf": 9,
+      "cause": "NO_LOCAL_MAX",
+      "gate_fail": [
+        {
+          "fid": 22,
+          "local_max": false,
+          "fall_px": -7.21,
+          "rise_px": 3.5
+        },
+        {
+          "fid": 23,
+          "local_max": false,
+          "fall_px": -3.5,
+          "rise_px": 1.89
+        },
+        {
+          "fid": 24,
+          "local_max": false,
+          "fall_px": -1.89,
+          "rise_px": -0.84
+        },
+        {
+          "fid": 25,
+          "local_max": true,
+          "fall_px": 0.84,
+          "rise_px": 13.75
+        },
+        {
+          "fid": 26,
+          "local_max": false,
+          "fall_px": -13.75,
+          "rise_px": 18.47
+        },
+        {
+          "fid": 27,
+          "local_max": false,
+          "fall_px": -18.47,
+          "rise_px": 15.27
+        },
+        {
+          "fid": 28,
+          "local_max": false,
+          "fall_px": -15.27,
+          "rise_px": 12.76
+        }
+      ]
+    },
+    {
+      "video_id": "v000019",
+      "gt_frame": 54,
+      "gt_xy": [
+        874.69,
+        481.17
+      ],
+      "traj_nearby": [
+        {
+          "fid": 51,
+          "x": 874.6,
+          "y": 474.92,
+          "conf": 0.86
+        },
+        {
+          "fid": 52,
+          "x": 873.72,
+          "y": 476.25,
+          "conf": 0.76
+        },
+        {
+          "fid": 53,
+          "x": 875.9,
+          "y": 476.63,
+          "conf": 0.91
+        },
+        {
+          "fid": 54,
+          "x": 875.62,
+          "y": 460.31,
+          "conf": 0.92
+        },
+        {
+          "fid": 55,
+          "x": 874.7,
+          "y": 446.14,
+          "conf": 0.92
+        },
+        {
+          "fid": 56,
+          "x": 874.69,
+          "y": 435.0,
+          "conf": 0.92
+        },
+        {
+          "fid": 57,
+          "x": 873.77,
+          "y": 426.67,
+          "conf": 0.9
+        },
+        {
+          "fid": 58,
+          "x": 873.67,
+          "y": 421.89,
+          "conf": 0.9
+        }
+      ],
+      "n_traj_pass_conf": 8,
+      "cause": "NO_LOCAL_MAX",
+      "gate_fail": [
+        {
+          "fid": 52,
+          "local_max": false,
+          "fall_px": 1.33,
+          "rise_px": -0.38
+        },
+        {
+          "fid": 53,
+          "local_max": true,
+          "fall_px": 0.38,
+          "rise_px": 16.32
+        },
+        {
+          "fid": 54,
+          "local_max": false,
+          "fall_px": -16.32,
+          "rise_px": 14.17
+        },
+        {
+          "fid": 55,
+          "local_max": false,
+          "fall_px": -14.17,
+          "rise_px": 11.14
+        },
+        {
+          "fid": 56,
+          "local_max": false,
+          "fall_px": -11.14,
+          "rise_px": 8.33
+        },
+        {
+          "fid": 57,
+          "local_max": false,
+          "fall_px": -8.33,
+          "rise_px": 4.78
+        }
+      ]
+    },
+    {
+      "video_id": "v000019",
+      "gt_frame": 67,
+      "gt_xy": [
+        1090.35,
+        603.29
+      ],
+      "traj_nearby": [
+        {
+          "fid": 63,
+          "x": 977.92,
+          "y": 475.89,
+          "conf": 0.99
+        },
+        {
+          "fid": 64,
+          "x": 1012.45,
+          "y": 507.9,
+          "conf": 0.98
+        },
+        {
+          "fid": 65,
+          "x": 1044.04,
+          "y": 545.0,
+          "conf": 0.99
+        },
+        {
+          "fid": 66,
+          "x": 1077.05,
+          "y": 588.06,
+          "conf": 0.97
+        },
+        {
+          "fid": 67,
+          "x": 1105.72,
+          "y": 599.46,
+          "conf": 0.92
+        },
+        {
+          "fid": 68,
+          "x": 1140.08,
+          "y": 605.89,
+          "conf": 0.97
+        },
+        {
+          "fid": 69,
+          "x": 1172.42,
+          "y": 619.8,
+          "conf": 0.97
+        }
+      ],
+      "n_traj_pass_conf": 7,
+      "cause": "NO_LOCAL_MAX",
+      "gate_fail": [
+        {
+          "fid": 64,
+          "local_max": false,
+          "fall_px": 32.01,
+          "rise_px": -37.1
+        },
+        {
+          "fid": 65,
+          "local_max": false,
+          "fall_px": 37.1,
+          "rise_px": -43.06
+        },
+        {
+          "fid": 66,
+          "local_max": false,
+          "fall_px": 43.06,
+          "rise_px": -11.4
+        },
+        {
+          "fid": 67,
+          "local_max": false,
+          "fall_px": 11.4,
+          "rise_px": -6.44
+        },
+        {
+          "fid": 68,
+          "local_max": false,
+          "fall_px": 6.44,
+          "rise_px": -13.91
+        }
+      ]
+    },
+    {
+      "video_id": "v000019",
+      "gt_frame": 77,
+      "gt_xy": [
+        968.82,
+        469.96
+      ],
+      "traj_nearby": [
+        {
+          "fid": 73,
+          "x": 1074.12,
+          "y": 506.94,
+          "conf": 0.97
+        },
+        {
+          "fid": 74,
+          "x": 1037.39,
+          "y": 484.18,
+          "conf": 0.98
+        },
+        {
+          "fid": 75,
+          "x": 1006.49,
+          "y": 472.64,
+          "conf": 0.97
+        },
+        {
+          "fid": 76,
+          "x": 979.05,
+          "y": 467.5,
+          "conf": 0.94
+        },
+        {
+          "fid": 77,
+          "x": 950.84,
+          "y": 441.87,
+          "conf": 0.98
+        },
+        {
+          "fid": 78,
+          "x": 924.46,
+          "y": 405.13,
+          "conf": 0.97
+        },
+        {
+          "fid": 80,
+          "x": 898.14,
+          "y": 377.69,
+          "conf": 0.88
+        },
+        {
+          "fid": 81,
+          "x": 896.7,
+          "y": 382.72,
+          "conf": 0.91
+        }
+      ],
+      "n_traj_pass_conf": 8,
+      "cause": "NO_LOCAL_MAX",
+      "gate_fail": [
+        {
+          "fid": 74,
+          "local_max": false,
+          "fall_px": -22.76,
+          "rise_px": 11.54
+        },
+        {
+          "fid": 75,
+          "local_max": false,
+          "fall_px": -11.54,
+          "rise_px": 5.14
+        },
+        {
+          "fid": 76,
+          "local_max": false,
+          "fall_px": -5.14,
+          "rise_px": 25.64
+        },
+        {
+          "fid": 77,
+          "local_max": false,
+          "fall_px": -25.64,
+          "rise_px": 36.74
+        },
+        {
+          "fid": 78,
+          "local_max": false,
+          "fall_px": -36.74,
+          "rise_px": 27.44
+        },
+        {
+          "fid": 80,
+          "local_max": false,
+          "fall_px": -27.44,
+          "rise_px": -5.02
+        }
+      ]
+    },
+    {
+      "video_id": "v000028",
+      "gt_frame": 35,
+      "gt_xy": [
+        893.61,
+        600.73
+      ],
+      "traj_nearby": [
+        {
+          "fid": 35,
+          "x": 887.96,
+          "y": 591.16,
+          "conf": 0.85
+        },
+        {
+          "fid": 36,
+          "x": 883.06,
+          "y": 578.23,
+          "conf": 0.85
+        },
+        {
+          "fid": 37,
+          "x": 874.79,
+          "y": 569.6,
+          "conf": 0.92
+        },
+        {
+          "fid": 38,
+          "x": 866.85,
+          "y": 561.83,
+          "conf": 0.94
+        },
+        {
+          "fid": 39,
+          "x": 861.05,
+          "y": 557.26,
+          "conf": 0.87
+        }
+      ],
+      "n_traj_pass_conf": 5,
+      "cause": "NO_LOCAL_MAX",
+      "gate_fail": [
+        {
+          "fid": 36,
+          "local_max": false,
+          "fall_px": -12.94,
+          "rise_px": 8.63
+        },
+        {
+          "fid": 37,
+          "local_max": false,
+          "fall_px": -8.63,
+          "rise_px": 7.77
+        },
+        {
+          "fid": 38,
+          "local_max": false,
+          "fall_px": -7.77,
+          "rise_px": 4.57
+        }
+      ]
+    },
+    {
+      "video_id": "v000037",
+      "gt_frame": 45,
+      "gt_xy": [
+        957.38,
+        401.94
+      ],
+      "traj_nearby": [
+        {
+          "fid": 41,
+          "x": 979.81,
+          "y": 423.05,
+          "conf": 0.93
+        },
+        {
+          "fid": 42,
+          "x": 971.35,
+          "y": 412.56,
+          "conf": 0.94
+        },
+        {
+          "fid": 43,
+          "x": 965.1,
+          "y": 407.43,
+          "conf": 0.93
+        },
+        {
+          "fid": 44,
+          "x": 959.86,
+          "y": 404.93,
+          "conf": 0.92
+        },
+        {
+          "fid": 45,
+          "x": 955.27,
+          "y": 390.64,
+          "conf": 0.9
+        },
+        {
+          "fid": 46,
+          "x": 955.02,
+          "y": 368.2,
+          "conf": 0.78
+        },
+        {
+          "fid": 47,
+          "x": 947.42,
+          "y": 349.7,
+          "conf": 0.9
+        },
+        {
+          "fid": 48,
+          "x": 944.53,
+          "y": 337.06,
+          "conf": 0.93
+        },
+        {
+          "fid": 49,
+          "x": 941.17,
+          "y": 327.18,
+          "conf": 0.77
+        }
+      ],
+      "n_traj_pass_conf": 9,
+      "cause": "NO_LOCAL_MAX",
+      "gate_fail": [
+        {
+          "fid": 42,
+          "local_max": false,
+          "fall_px": -10.5,
+          "rise_px": 5.13
+        },
+        {
+          "fid": 43,
+          "local_max": false,
+          "fall_px": -5.13,
+          "rise_px": 2.5
+        },
+        {
+          "fid": 44,
+          "local_max": false,
+          "fall_px": -2.5,
+          "rise_px": 14.28
+        },
+        {
+          "fid": 45,
+          "local_max": false,
+          "fall_px": -14.28,
+          "rise_px": 22.44
+        },
+        {
+          "fid": 46,
+          "local_max": false,
+          "fall_px": -22.44,
+          "rise_px": 18.51
+        },
+        {
+          "fid": 47,
+          "local_max": false,
+          "fall_px": -18.51,
+          "rise_px": 12.63
+        },
+        {
+          "fid": 48,
+          "local_max": false,
+          "fall_px": -12.63,
+          "rise_px": 9.89
+        }
+      ]
+    },
+    {
+      "video_id": "v000037",
+      "gt_frame": 64,
+      "gt_xy": [
+        1104.7,
+        392.26
+      ],
+      "traj_nearby": [
+        {
+          "fid": 61,
+          "x": 995.26,
+          "y": 432.02,
+          "conf": 0.97
+        },
+        {
+          "fid": 62,
+          "x": 1032.01,
+          "y": 408.01,
+          "conf": 0.98
+        },
+        {
+          "fid": 63,
+          "x": 1064.39,
+          "y": 394.69,
+          "conf": 0.97
+        },
+        {
+          "fid": 64,
+          "x": 1095.31,
+          "y": 388.93,
+          "conf": 0.96
+        },
+        {
+          "fid": 65,
+          "x": 1125.08,
+          "y": 375.96,
+          "conf": 0.98
+        },
+        {
+          "fid": 66,
+          "x": 1153.14,
+          "y": 335.37,
+          "conf": 0.99
+        },
+        {
+          "fid": 67,
+          "x": 1179.94,
+          "y": 302.31,
+          "conf": 0.98
+        },
+        {
+          "fid": 68,
+          "x": 1205.54,
+          "y": 276.9,
+          "conf": 0.92
+        }
+      ],
+      "n_traj_pass_conf": 8,
+      "cause": "NO_LOCAL_MAX",
+      "gate_fail": [
+        {
+          "fid": 62,
+          "local_max": false,
+          "fall_px": -24.01,
+          "rise_px": 13.31
+        },
+        {
+          "fid": 63,
+          "local_max": false,
+          "fall_px": -13.31,
+          "rise_px": 5.77
+        },
+        {
+          "fid": 64,
+          "local_max": false,
+          "fall_px": -5.77,
+          "rise_px": 12.97
+        },
+        {
+          "fid": 65,
+          "local_max": false,
+          "fall_px": -12.97,
+          "rise_px": 40.59
+        },
+        {
+          "fid": 66,
+          "local_max": false,
+          "fall_px": -40.59,
+          "rise_px": 33.05
+        },
+        {
+          "fid": 67,
+          "local_max": false,
+          "fall_px": -33.05,
+          "rise_px": 25.42
+        }
+      ]
+    },
+    {
+      "video_id": "v000038",
+      "gt_frame": 112,
+      "gt_xy": [
+        908.91,
+        607.1
+      ],
+      "traj_nearby": [
+        {
+          "fid": 108,
+          "x": 976.75,
+          "y": 384.88,
+          "conf": 0.97
+        },
+        {
+          "fid": 109,
+          "x": 962.2,
+          "y": 417.74,
+          "conf": 0.97
+        },
+        {
+          "fid": 110,
+          "x": 946.02,
+          "y": 464.38,
+          "conf": 0.97
+        },
+        {
+          "fid": 111,
+          "x": 923.61,
+          "y": 532.98,
+          "conf": 0.97
+        },
+        {
+          "fid": 112,
+          "x": 911.05,
+          "y": 583.93,
+          "conf": 0.94
+        },
+        {
+          "fid": 113,
+          "x": 878.84,
+          "y": 618.36,
+          "conf": 0.94
+        },
+        {
+          "fid": 114,
+          "x": 859.69,
+          "y": 633.75,
+          "conf": 0.91
+        },
+        {
+          "fid": 115,
+          "x": 834.4,
+          "y": 663.51,
+          "conf": 0.94
+        }
+      ],
+      "n_traj_pass_conf": 8,
+      "cause": "NO_LOCAL_MAX",
+      "gate_fail": [
+        {
+          "fid": 109,
+          "local_max": false,
+          "fall_px": 32.86,
+          "rise_px": -46.64
+        },
+        {
+          "fid": 110,
+          "local_max": false,
+          "fall_px": 46.64,
+          "rise_px": -68.6
+        },
+        {
+          "fid": 111,
+          "local_max": false,
+          "fall_px": 68.6,
+          "rise_px": -50.95
+        },
+        {
+          "fid": 112,
+          "local_max": false,
+          "fall_px": 50.95,
+          "rise_px": -34.43
+        },
+        {
+          "fid": 113,
+          "local_max": false,
+          "fall_px": 34.43,
+          "rise_px": -15.39
+        },
+        {
+          "fid": 114,
+          "local_max": false,
+          "fall_px": 15.39,
+          "rise_px": -29.76
+        }
+      ]
+    },
+    {
+      "video_id": "v000038",
+      "gt_frame": 142,
+      "gt_xy": [
+        574.36,
+        588.37
+      ],
+      "traj_nearby": [
+        {
+          "fid": 138,
+          "x": 831.78,
+          "y": 384.5,
+          "conf": 0.97
+        },
+        {
+          "fid": 139,
+          "x": 771.7,
+          "y": 423.19,
+          "conf": 0.98
+        },
+        {
+          "fid": 140,
+          "x": 699.62,
+          "y": 475.99,
+          "conf": 0.95
+        },
+        {
+          "fid": 141,
+          "x": 620.97,
+          "y": 542.07,
+          "conf": 0.85
+        },
+        {
+          "fid": 142,
+          "x": 579.03,
+          "y": 576.35,
+          "conf": 0.78
+        },
+        {
+          "fid": 143,
+          "x": 466.11,
+          "y": 578.49,
+          "conf": 0.97
+        },
+        {
+          "fid": 144,
+          "x": 371.76,
+          "y": 580.66,
+          "conf": 0.97
+        },
+        {
+          "fid": 145,
+          "x": 256.01,
+          "y": 594.54,
+          "conf": 0.95
+        },
+        {
+          "fid": 146,
+          "x": 160.57,
+          "y": 615.3,
+          "conf": 0.94
+        }
+      ],
+      "n_traj_pass_conf": 9,
+      "cause": "NO_LOCAL_MAX",
+      "gate_fail": [
+        {
+          "fid": 139,
+          "local_max": false,
+          "fall_px": 38.7,
+          "rise_px": -52.8
+        },
+        {
+          "fid": 140,
+          "local_max": false,
+          "fall_px": 52.8,
+          "rise_px": -66.08
+        },
+        {
+          "fid": 141,
+          "local_max": false,
+          "fall_px": 66.08,
+          "rise_px": -34.28
+        },
+        {
+          "fid": 142,
+          "local_max": false,
+          "fall_px": 34.28,
+          "rise_px": -2.15
+        },
+        {
+          "fid": 143,
+          "local_max": false,
+          "fall_px": 2.15,
+          "rise_px": -2.17
+        },
+        {
+          "fid": 144,
+          "local_max": false,
+          "fall_px": 2.17,
+          "rise_px": -13.88
+        },
+        {
+          "fid": 145,
+          "local_max": false,
+          "fall_px": 13.88,
+          "rise_px": -20.76
+        }
+      ]
+    },
+    {
+      "video_id": "v000057",
+      "gt_frame": 10,
+      "gt_xy": [
+        880.61,
+        565.97
+      ],
+      "traj_nearby": [
+        {
+          "fid": 6,
+          "x": 753.71,
+          "y": 562.51,
+          "conf": 0.91
+        },
+        {
+          "fid": 7,
+          "x": 785.15,
+          "y": 555.97,
+          "conf": 0.93
+        },
+        {
+          "fid": 8,
+          "x": 816.62,
+          "y": 553.14,
+          "conf": 0.93
+        },
+        {
+          "fid": 9,
+          "x": 846.14,
+          "y": 556.73,
+          "conf": 0.86
+        },
+        {
+          "fid": 10,
+          "x": 874.42,
+          "y": 562.54,
+          "conf": 0.82
+        },
+        {
+          "fid": 11,
+          "x": 896.96,
+          "y": 544.33,
+          "conf": 0.89
+        },
+        {
+          "fid": 12,
+          "x": 919.22,
+          "y": 520.74,
+          "conf": 0.96
+        },
+        {
+          "fid": 13,
+          "x": 943.26,
+          "y": 501.09,
+          "conf": 0.97
+        },
+        {
+          "fid": 14,
+          "x": 966.12,
+          "y": 486.56,
+          "conf": 0.94
+        }
+      ],
+      "n_traj_pass_conf": 9,
+      "cause": "LOCAL_MAX_BUT_NOT_EMITTED",
+      "gate_fail": [
+        {
+          "fid": 7,
+          "local_max": false,
+          "fall_px": -6.54,
+          "rise_px": 2.83
+        },
+        {
+          "fid": 8,
+          "local_max": false,
+          "fall_px": -2.83,
+          "rise_px": -3.59
+        },
+        {
+          "fid": 9,
+          "local_max": false,
+          "fall_px": 3.59,
+          "rise_px": -5.81
+        }
+      ],
+      "local_max_at": 10
+    },
+    {
+      "video_id": "v000057",
+      "gt_frame": 64,
+      "gt_xy": [
+        1143.28,
+        600.27
+      ],
+      "traj_nearby": [
+        {
+          "fid": 60,
+          "x": 1344.52,
+          "y": 448.04,
+          "conf": 0.97
+        },
+        {
+          "fid": 61,
+          "x": 1295.26,
+          "y": 471.24,
+          "conf": 0.95
+        },
+        {
+          "fid": 62,
+          "x": 1244.85,
+          "y": 505.23,
+          "conf": 0.94
+        },
+        {
+          "fid": 63,
+          "x": 1192.72,
+          "y": 551.6,
+          "conf": 0.96
+        },
+        {
+          "fid": 64,
+          "x": 1139.22,
+          "y": 594.99,
+          "conf": 0.95
+        },
+        {
+          "fid": 65,
+          "x": 1081.45,
+          "y": 595.68,
+          "conf": 0.97
+        },
+        {
+          "fid": 66,
+          "x": 1021.55,
+          "y": 606.86,
+          "conf": 0.95
+        },
+        {
+          "fid": 67,
+          "x": 954.38,
+          "y": 632.12,
+          "conf": 0.92
+        }
+      ],
+      "n_traj_pass_conf": 8,
+      "cause": "NO_LOCAL_MAX",
+      "gate_fail": [
+        {
+          "fid": 61,
+          "local_max": false,
+          "fall_px": 23.2,
+          "rise_px": -33.99
+        },
+        {
+          "fid": 62,
+          "local_max": false,
+          "fall_px": 33.99,
+          "rise_px": -46.37
+        },
+        {
+          "fid": 63,
+          "local_max": false,
+          "fall_px": 46.37,
+          "rise_px": -43.39
+        },
+        {
+          "fid": 64,
+          "local_max": false,
+          "fall_px": 43.39,
+          "rise_px": -0.69
+        },
+        {
+          "fid": 65,
+          "local_max": false,
+          "fall_px": 0.69,
+          "rise_px": -11.18
+        },
+        {
+          "fid": 66,
+          "local_max": false,
+          "fall_px": 11.18,
+          "rise_px": -25.25
+        }
+      ]
+    },
+    {
+      "video_id": "v000066",
+      "gt_frame": 2,
+      "gt_xy": [
+        1033.51,
+        570.87
+      ],
+      "traj_nearby": [
+        {
+          "fid": 3,
+          "x": 1041.53,
+          "y": 568.71,
+          "conf": 0.82
+        },
+        {
+          "fid": 4,
+          "x": 1050.02,
+          "y": 541.35,
+          "conf": 0.89
+        }
+      ],
+      "cause": "NO_DETECT"
+    },
+    {
+      "video_id": "v000066",
+      "gt_frame": 83,
+      "gt_xy": [
+        1174.64,
+        473.85
+      ],
+      "traj_nearby": [
+        {
+          "fid": 79,
+          "x": 1013.7,
+          "y": 511.71,
+          "conf": 0.98
+        },
+        {
+          "fid": 80,
+          "x": 1065.17,
+          "y": 481.1,
+          "conf": 0.94
+        },
+        {
+          "fid": 81,
+          "x": 1106.19,
+          "y": 467.27,
+          "conf": 0.91
+        },
+        {
+          "fid": 82,
+          "x": 1138.53,
+          "y": 463.45,
+          "conf": 0.81
+        },
+        {
+          "fid": 84,
+          "x": 1190.26,
+          "y": 455.48,
+          "conf": 0.95
+        },
+        {
+          "fid": 85,
+          "x": 1202.99,
+          "y": 426.93,
+          "conf": 0.91
+        },
+        {
+          "fid": 86,
+          "x": 1185.47,
+          "y": 435.08,
+          "conf": 0.94
+        },
+        {
+          "fid": 87,
+          "x": 1165.35,
+          "y": 450.14,
+          "conf": 0.95
+        }
+      ],
+      "cause": "NO_DETECT"
+    },
+    {
+      "video_id": "v000085",
+      "gt_frame": 7,
+      "gt_xy": [
+        1081.53,
+        422.89
+      ],
+      "traj_nearby": [
+        {
+          "fid": 3,
+          "x": 1115.82,
+          "y": 323.0,
+          "conf": 0.77
+        },
+        {
+          "fid": 4,
+          "x": 1110.81,
+          "y": 352.32,
+          "conf": 0.91
+        },
+        {
+          "fid": 5,
+          "x": 1105.85,
+          "y": 382.82,
+          "conf": 0.93
+        },
+        {
+          "fid": 6,
+          "x": 1089.89,
+          "y": 414.28,
+          "conf": 0.92
+        },
+        {
+          "fid": 7,
+          "x": 1077.8,
+          "y": 419.54,
+          "conf": 0.9
+        },
+        {
+          "fid": 8,
+          "x": 1067.75,
+          "y": 422.73,
+          "conf": 0.92
+        },
+        {
+          "fid": 9,
+          "x": 1059.82,
+          "y": 426.64,
+          "conf": 0.92
+        },
+        {
+          "fid": 10,
+          "x": 1051.76,
+          "y": 436.45,
+          "conf": 0.9
+        },
+        {
+          "fid": 11,
+          "x": 1043.93,
+          "y": 449.24,
+          "conf": 0.89
+        }
+      ],
+      "n_traj_pass_conf": 9,
+      "cause": "NO_LOCAL_MAX",
+      "gate_fail": [
+        {
+          "fid": 4,
+          "local_max": false,
+          "fall_px": 29.33,
+          "rise_px": -30.5
+        },
+        {
+          "fid": 5,
+          "local_max": false,
+          "fall_px": 30.5,
+          "rise_px": -31.46
+        },
+        {
+          "fid": 6,
+          "local_max": false,
+          "fall_px": 31.46,
+          "rise_px": -5.27
+        },
+        {
+          "fid": 7,
+          "local_max": false,
+          "fall_px": 5.27,
+          "rise_px": -3.18
+        },
+        {
+          "fid": 8,
+          "local_max": false,
+          "fall_px": 3.18,
+          "rise_px": -3.92
+        },
+        {
+          "fid": 9,
+          "local_max": false,
+          "fall_px": 3.92,
+          "rise_px": -9.81
+        },
+        {
+          "fid": 10,
+          "local_max": false,
+          "fall_px": 9.81,
+          "rise_px": -12.79
+        }
+      ]
+    },
+    {
+      "video_id": "v000085",
+      "gt_frame": 16,
+      "gt_xy": [
+        1029.59,
+        568.91
+      ],
+      "traj_nearby": [
+        {
+          "fid": 12,
+          "x": 1037.99,
+          "y": 466.81,
+          "conf": 0.89
+        },
+        {
+          "fid": 13,
+          "x": 1033.37,
+          "y": 487.95,
+          "conf": 0.93
+        },
+        {
+          "fid": 14,
+          "x": 1030.11,
+          "y": 514.11,
+          "conf": 0.92
+        },
+        {
+          "fid": 15,
+          "x": 1027.84,
+          "y": 545.37,
+          "conf": 0.93
+        },
+        {
+          "fid": 16,
+          "x": 1027.01,
+          "y": 565.15,
+          "conf": 0.89
+        },
+        {
+          "fid": 17,
+          "x": 1028.14,
+          "y": 565.66,
+          "conf": 0.94
+        },
+        {
+          "fid": 18,
+          "x": 1032.58,
+          "y": 569.13,
+          "conf": 0.88
+        },
+        {
+          "fid": 19,
+          "x": 1035.12,
+          "y": 576.32,
+          "conf": 0.88
+        },
+        {
+          "fid": 20,
+          "x": 1040.61,
+          "y": 590.48,
+          "conf": 0.86
+        }
+      ],
+      "n_traj_pass_conf": 9,
+      "cause": "NO_LOCAL_MAX",
+      "gate_fail": [
+        {
+          "fid": 13,
+          "local_max": false,
+          "fall_px": 21.14,
+          "rise_px": -26.16
+        },
+        {
+          "fid": 14,
+          "local_max": false,
+          "fall_px": 26.16,
+          "rise_px": -31.26
+        },
+        {
+          "fid": 15,
+          "local_max": false,
+          "fall_px": 31.26,
+          "rise_px": -19.78
+        },
+        {
+          "fid": 16,
+          "local_max": false,
+          "fall_px": 19.78,
+          "rise_px": -0.51
+        },
+        {
+          "fid": 17,
+          "local_max": false,
+          "fall_px": 0.51,
+          "rise_px": -3.47
+        },
+        {
+          "fid": 18,
+          "local_max": false,
+          "fall_px": 3.47,
+          "rise_px": -7.19
+        },
+        {
+          "fid": 19,
+          "local_max": false,
+          "fall_px": 7.19,
+          "rise_px": -14.15
+        }
+      ]
+    },
+    {
+      "video_id": "v000094",
+      "gt_frame": 43,
+      "gt_xy": [
+        1120.74,
+        560.09
+      ],
+      "traj_nearby": [
+        {
+          "fid": 39,
+          "x": 1257.17,
+          "y": 566.47,
+          "conf": 0.92
+        },
+        {
+          "fid": 43,
+          "x": 1116.03,
+          "y": 552.46,
+          "conf": 0.93
+        },
+        {
+          "fid": 44,
+          "x": 1089.64,
+          "y": 529.63,
+          "conf": 0.96
+        },
+        {
+          "fid": 45,
+          "x": 1062.21,
+          "y": 509.42,
+          "conf": 0.96
+        },
+        {
+          "fid": 46,
+          "x": 1035.68,
+          "y": 494.62,
+          "conf": 0.94
+        },
+        {
+          "fid": 47,
+          "x": 1011.94,
+          "y": 483.78,
+          "conf": 0.94
+        }
+      ],
+      "n_traj_pass_conf": 6,
+      "cause": "NO_LOCAL_MAX",
+      "gate_fail": [
+        {
+          "fid": 43,
+          "local_max": false,
+          "fall_px": -14.0,
+          "rise_px": 22.83
+        },
+        {
+          "fid": 44,
+          "local_max": false,
+          "fall_px": -22.83,
+          "rise_px": 20.21
+        },
+        {
+          "fid": 45,
+          "local_max": false,
+          "fall_px": -20.21,
+          "rise_px": 14.8
+        },
+        {
+          "fid": 46,
+          "local_max": false,
+          "fall_px": -14.8,
+          "rise_px": 10.84
+        }
+      ]
+    },
+    {
+      "video_id": "v000094",
+      "gt_frame": 87,
+      "gt_xy": [
+        1004.1,
+        577.73
+      ],
+      "traj_nearby": [
+        {
+          "fid": 83,
+          "x": 864.03,
+          "y": 456.68,
+          "conf": 0.98
+        },
+        {
+          "fid": 84,
+          "x": 901.38,
+          "y": 482.17,
+          "conf": 0.98
+        },
+        {
+          "fid": 85,
+          "x": 938.75,
+          "y": 514.53,
+          "conf": 0.98
+        },
+        {
+          "fid": 86,
+          "x": 974.23,
+          "y": 550.6,
+          "conf": 0.97
+        },
+        {
+          "fid": 87,
+          "x": 1008.75,
+          "y": 578.48,
+          "conf": 0.93
+        },
+        {
+          "fid": 88,
+          "x": 1042.27,
+          "y": 583.72,
+          "conf": 0.94
+        },
+        {
+          "fid": 89,
+          "x": 1076.38,
+          "y": 595.06,
+          "conf": 0.94
+        },
+        {
+          "fid": 90,
+          "x": 1106.34,
+          "y": 609.36,
+          "conf": 0.88
+        },
+        {
+          "fid": 91,
+          "x": 1140.68,
+          "y": 630.98,
+          "conf": 0.95
+        }
+      ],
+      "n_traj_pass_conf": 9,
+      "cause": "NO_LOCAL_MAX",
+      "gate_fail": [
+        {
+          "fid": 84,
+          "local_max": false,
+          "fall_px": 25.49,
+          "rise_px": -32.36
+        },
+        {
+          "fid": 85,
+          "local_max": false,
+          "fall_px": 32.36,
+          "rise_px": -36.07
+        },
+        {
+          "fid": 86,
+          "local_max": false,
+          "fall_px": 36.07,
+          "rise_px": -27.88
+        },
+        {
+          "fid": 87,
+          "local_max": false,
+          "fall_px": 27.88,
+          "rise_px": -5.24
+        },
+        {
+          "fid": 88,
+          "local_max": false,
+          "fall_px": 5.24,
+          "rise_px": -11.34
+        },
+        {
+          "fid": 89,
+          "local_max": false,
+          "fall_px": 11.34,
+          "rise_px": -14.3
+        },
+        {
+          "fid": 90,
+          "local_max": false,
+          "fall_px": 14.3,
+          "rise_px": -21.62
+        }
+      ]
+    },
+    {
+      "video_id": "v000095",
+      "gt_frame": 107,
+      "gt_xy": [
+        1100.02,
+        672.78
+      ],
+      "traj_nearby": [
+        {
+          "fid": 103,
+          "x": 761.06,
+          "y": 668.76,
+          "conf": 0.99
+        },
+        {
+          "fid": 104,
+          "x": 864.53,
+          "y": 661.89,
+          "conf": 0.99
+        },
+        {
+          "fid": 105,
+          "x": 956.16,
+          "y": 661.72,
+          "conf": 0.98
+        },
+        {
+          "fid": 106,
+          "x": 1037.61,
+          "y": 665.28,
+          "conf": 0.99
+        },
+        {
+          "fid": 107,
+          "x": 1115.52,
+          "y": 664.78,
+          "conf": 0.99
+        },
+        {
+          "fid": 108,
+          "x": 1186.77,
+          "y": 638.62,
+          "conf": 0.99
+        },
+        {
+          "fid": 109,
+          "x": 1255.59,
+          "y": 617.19,
+          "conf": 0.99
+        },
+        {
+          "fid": 110,
+          "x": 1306.67,
+          "y": 601.91,
+          "conf": 0.87
+        },
+        {
+          "fid": 111,
+          "x": 1252.15,
+          "y": 593.74,
+          "conf": 0.98
+        }
+      ],
+      "n_traj_pass_conf": 9,
+      "cause": "NO_LOCAL_MAX",
+      "gate_fail": [
+        {
+          "fid": 104,
+          "local_max": false,
+          "fall_px": -6.87,
+          "rise_px": 0.17
+        },
+        {
+          "fid": 105,
+          "local_max": false,
+          "fall_px": -0.17,
+          "rise_px": -3.56
+        },
+        {
+          "fid": 106,
+          "local_max": true,
+          "fall_px": 3.56,
+          "rise_px": 0.5
+        },
+        {
+          "fid": 107,
+          "local_max": false,
+          "fall_px": -0.5,
+          "rise_px": 26.16
+        },
+        {
+          "fid": 108,
+          "local_max": false,
+          "fall_px": -26.16,
+          "rise_px": 21.43
+        },
+        {
+          "fid": 109,
+          "local_max": false,
+          "fall_px": -21.43,
+          "rise_px": 15.28
+        },
+        {
+          "fid": 110,
+          "local_max": false,
+          "fall_px": -15.28,
+          "rise_px": 8.17
+        }
+      ]
+    },
+    {
+      "video_id": "v000095",
+      "gt_frame": 142,
+      "gt_xy": [
+        829.79,
+        681.24
+      ],
+      "traj_nearby": [
+        {
+          "fid": 138,
+          "x": 1077.02,
+          "y": 657.91,
+          "conf": 0.99
+        },
+        {
+          "fid": 139,
+          "x": 1000.73,
+          "y": 658.96,
+          "conf": 0.99
+        },
+        {
+          "fid": 140,
+          "x": 931.48,
+          "y": 663.94,
+          "conf": 0.99
+        },
+        {
+          "fid": 141,
+          "x": 866.01,
+          "y": 673.56,
+          "conf": 0.99
+        },
+        {
+          "fid": 142,
+          "x": 803.18,
+          "y": 673.16,
+          "conf": 0.99
+        },
+        {
+          "fid": 143,
+          "x": 742.82,
+          "y": 654.78,
+          "conf": 0.99
+        },
+        {
+          "fid": 144,
+          "x": 683.37,
+          "y": 639.96,
+          "conf": 0.99
+        },
+        {
+          "fid": 145,
+          "x": 627.85,
+          "y": 629.62,
+          "conf": 0.98
+        },
+        {
+          "fid": 146,
+          "x": 576.05,
+          "y": 624.48,
+          "conf": 0.96
+        }
+      ],
+      "n_traj_pass_conf": 9,
+      "cause": "NO_LOCAL_MAX",
+      "gate_fail": [
+        {
+          "fid": 139,
+          "local_max": false,
+          "fall_px": 1.05,
+          "rise_px": -4.97
+        },
+        {
+          "fid": 140,
+          "local_max": false,
+          "fall_px": 4.97,
+          "rise_px": -9.63
+        },
+        {
+          "fid": 141,
+          "local_max": true,
+          "fall_px": 9.63,
+          "rise_px": 0.4
+        },
+        {
+          "fid": 142,
+          "local_max": false,
+          "fall_px": -0.4,
+          "rise_px": 18.38
+        },
+        {
+          "fid": 143,
+          "local_max": false,
+          "fall_px": -18.38,
+          "rise_px": 14.83
+        },
+        {
+          "fid": 144,
+          "local_max": false,
+          "fall_px": -14.83,
+          "rise_px": 10.34
+        },
+        {
+          "fid": 145,
+          "local_max": false,
+          "fall_px": -10.34,
+          "rise_px": 5.14
+        }
+      ]
+    },
+    {
+      "video_id": "v000095",
+      "gt_frame": 170,
+      "gt_xy": [
+        756.15,
+        642.2
+      ],
+      "traj_nearby": [
+        {
+          "fid": 166,
+          "x": 943.71,
+          "y": 595.73,
+          "conf": 0.99
+        },
+        {
+          "fid": 167,
+          "x": 890.56,
+          "y": 606.31,
+          "conf": 0.99
+        },
+        {
+          "fid": 168,
+          "x": 838.69,
+          "y": 619.28,
+          "conf": 0.98
+        },
+        {
+          "fid": 169,
+          "x": 787.67,
+          "y": 636.64,
+          "conf": 0.99
+        },
+        {
+          "fid": 170,
+          "x": 740.07,
+          "y": 636.74,
+          "conf": 0.98
+        },
+        {
+          "fid": 171,
+          "x": 694.77,
+          "y": 621.8,
+          "conf": 0.99
+        },
+        {
+          "fid": 172,
+          "x": 648.92,
+          "y": 612.87,
+          "conf": 0.94
+        },
+        {
+          "fid": 173,
+          "x": 704.69,
+          "y": 603.02,
+          "conf": 0.99
+        },
+        {
+          "fid": 174,
+          "x": 807.4,
+          "y": 602.19,
+          "conf": 0.98
+        }
+      ],
+      "n_traj_pass_conf": 9,
+      "cause": "NO_LOCAL_MAX",
+      "gate_fail": [
+        {
+          "fid": 167,
+          "local_max": false,
+          "fall_px": 10.58,
+          "rise_px": -12.97
+        },
+        {
+          "fid": 168,
+          "local_max": false,
+          "fall_px": 12.97,
+          "rise_px": -17.36
+        },
+        {
+          "fid": 169,
+          "local_max": false,
+          "fall_px": 17.36,
+          "rise_px": -0.11
+        },
+        {
+          "fid": 170,
+          "local_max": true,
+          "fall_px": 0.11,
+          "rise_px": 14.94
+        },
+        {
+          "fid": 171,
+          "local_max": false,
+          "fall_px": -14.94,
+          "rise_px": 8.94
+        },
+        {
+          "fid": 172,
+          "local_max": false,
+          "fall_px": -8.94,
+          "rise_px": 9.85
+        },
+        {
+          "fid": 173,
+          "local_max": false,
+          "fall_px": -9.85,
+          "rise_px": 0.83
+        }
+      ]
+    },
+    {
+      "video_id": "v000106",
+      "gt_frame": 7,
+      "gt_xy": [
+        1139.24,
+        486.59
+      ],
+      "traj_nearby": [
+        {
+          "fid": 8,
+          "x": 1123.07,
+          "y": 481.95,
+          "conf": 0.92
+        },
+        {
+          "fid": 9,
+          "x": 1102.44,
+          "y": 477.62,
+          "conf": 0.93
+        },
+        {
+          "fid": 10,
+          "x": 1080.92,
+          "y": 474.47,
+          "conf": 0.95
+        },
+        {
+          "fid": 11,
+          "x": 1059.23,
+          "y": 473.23,
+          "conf": 0.92
+        }
+      ],
+      "cause": "NO_DETECT"
+    },
+    {
+      "video_id": "v000106",
+      "gt_frame": 120,
+      "gt_xy": [
+        816.08,
+        541.1
+      ],
+      "traj_nearby": [
+        {
+          "fid": 116,
+          "x": 952.82,
+          "y": 503.73,
+          "conf": 0.93
+        },
+        {
+          "fid": 117,
+          "x": 909.52,
+          "y": 513.08,
+          "conf": 0.97
+        },
+        {
+          "fid": 118,
+          "x": 874.06,
+          "y": 522.91,
+          "conf": 0.96
+        },
+        {
+          "fid": 119,
+          "x": 840.18,
+          "y": 536.32,
+          "conf": 0.96
+        },
+        {
+          "fid": 120,
+          "x": 805.25,
+          "y": 535.51,
+          "conf": 0.96
+        },
+        {
+          "fid": 121,
+          "x": 765.24,
+          "y": 521.02,
+          "conf": 0.97
+        },
+        {
+          "fid": 122,
+          "x": 725.58,
+          "y": 509.79,
+          "conf": 0.94
+        },
+        {
+          "fid": 123,
+          "x": 688.55,
+          "y": 502.99,
+          "conf": 0.96
+        },
+        {
+          "fid": 124,
+          "x": 651.46,
+          "y": 499.08,
+          "conf": 0.97
+        }
+      ],
+      "n_traj_pass_conf": 9,
+      "cause": "NO_LOCAL_MAX",
+      "gate_fail": [
+        {
+          "fid": 117,
+          "local_max": false,
+          "fall_px": 9.35,
+          "rise_px": -9.83
+        },
+        {
+          "fid": 118,
+          "local_max": false,
+          "fall_px": 9.83,
+          "rise_px": -13.41
+        },
+        {
+          "fid": 119,
+          "local_max": true,
+          "fall_px": 13.41,
+          "rise_px": 0.81
+        },
+        {
+          "fid": 120,
+          "local_max": false,
+          "fall_px": -0.81,
+          "rise_px": 14.49
+        },
+        {
+          "fid": 121,
+          "local_max": false,
+          "fall_px": -14.49,
+          "rise_px": 11.23
+        },
+        {
+          "fid": 122,
+          "local_max": false,
+          "fall_px": -11.23,
+          "rise_px": 6.81
+        },
+        {
+          "fid": 123,
+          "local_max": false,
+          "fall_px": -6.81,
+          "rise_px": 3.91
+        }
+      ]
+    },
+    {
+      "video_id": "v000106",
+      "gt_frame": 134,
+      "gt_xy": [
+        1159.75,
+        485.01
+      ],
+      "traj_nearby": [
+        {
+          "fid": 130,
+          "x": 778.1,
+          "y": 477.17,
+          "conf": 0.9
+        },
+        {
+          "fid": 131,
+          "x": 893.57,
+          "y": 471.93,
+          "conf": 0.92
+        },
+        {
+          "fid": 132,
+          "x": 976.32,
+          "y": 474.55,
+          "conf": 0.95
+        },
+        {
+          "fid": 133,
+          "x": 1093.03,
+          "y": 485.95,
+          "conf": 0.94
+        },
+        {
+          "fid": 134,
+          "x": 1176.81,
+          "y": 480.35,
+          "conf": 0.95
+        },
+        {
+          "fid": 135,
+          "x": 1262.75,
+          "y": 461.51,
+          "conf": 0.93
+        },
+        {
+          "fid": 136,
+          "x": 1365.12,
+          "y": 444.53,
+          "conf": 0.95
+        },
+        {
+          "fid": 137,
+          "x": 1440.73,
+          "y": 438.89,
+          "conf": 0.79
+        }
+      ],
+      "n_traj_pass_conf": 8,
+      "cause": "LOCAL_MAX_BUT_NOT_EMITTED",
+      "gate_fail": [
+        {
+          "fid": 131,
+          "local_max": false,
+          "fall_px": -5.24,
+          "rise_px": -2.62
+        },
+        {
+          "fid": 132,
+          "local_max": false,
+          "fall_px": 2.62,
+          "rise_px": -11.4
+        }
+      ],
+      "local_max_at": 133
+    },
+    {
+      "video_id": "v000106",
+      "gt_frame": 158,
+      "gt_xy": [
+        1156.02,
+        450.65
+      ],
+      "traj_nearby": [
+        {
+          "fid": 154,
+          "x": 931.23,
+          "y": 409.15,
+          "conf": 0.97
+        },
+        {
+          "fid": 155,
+          "x": 986.79,
+          "y": 410.62,
+          "conf": 0.96
+        },
+        {
+          "fid": 156,
+          "x": 1042.88,
+          "y": 417.39,
+          "conf": 0.93
+        },
+        {
+          "fid": 157,
+          "x": 1088.76,
+          "y": 425.75,
+          "conf": 0.95
+        },
+        {
+          "fid": 159,
+          "x": 1181.02,
+          "y": 456.86,
+          "conf": 0.83
+        },
+        {
+          "fid": 161,
+          "x": 1251.78,
+          "y": 491.03,
+          "conf": 0.84
+        },
+        {
+          "fid": 162,
+          "x": 1282.52,
+          "y": 511.42,
+          "conf": 0.97
+        }
+      ],
+      "cause": "NO_DETECT"
+    },
+    {
+      "video_id": "v000117",
+      "gt_frame": 89,
+      "gt_xy": [
+        1152.19,
+        551.03
+      ],
+      "traj_nearby": [
+        {
+          "fid": 85,
+          "x": 843.57,
+          "y": 559.55,
+          "conf": 0.98
+        },
+        {
+          "fid": 86,
+          "x": 936.96,
+          "y": 548.57,
+          "conf": 0.98
+        },
+        {
+          "fid": 87,
+          "x": 1023.65,
+          "y": 545.41,
+          "conf": 0.97
+        },
+        {
+          "fid": 88,
+          "x": 1098.32,
+          "y": 547.84,
+          "conf": 0.97
+        },
+        {
+          "fid": 89,
+          "x": 1171.77,
+          "y": 541.55,
+          "conf": 0.94
+        },
+        {
+          "fid": 90,
+          "x": 1244.54,
+          "y": 515.77,
+          "conf": 0.98
+        },
+        {
+          "fid": 91,
+          "x": 1312.02,
+          "y": 495.59,
+          "conf": 0.98
+        },
+        {
+          "fid": 92,
+          "x": 1372.85,
+          "y": 482.55,
+          "conf": 0.98
+        },
+        {
+          "fid": 93,
+          "x": 1426.92,
+          "y": 473.94,
+          "conf": 0.96
+        }
+      ],
+      "n_traj_pass_conf": 9,
+      "cause": "LOCAL_MAX_BUT_NOT_EMITTED",
+      "gate_fail": [
+        {
+          "fid": 86,
+          "local_max": false,
+          "fall_px": -10.98,
+          "rise_px": 3.16
+        },
+        {
+          "fid": 87,
+          "local_max": false,
+          "fall_px": -3.16,
+          "rise_px": -2.43
+        }
+      ],
+      "local_max_at": 88
+    },
+    {
+      "video_id": "v000117",
+      "gt_frame": 111,
+      "gt_xy": [
+        757.05,
+        622.14
+      ],
+      "traj_nearby": [
+        {
+          "fid": 107,
+          "x": 886.32,
+          "y": 543.44,
+          "conf": 0.98
+        },
+        {
+          "fid": 108,
+          "x": 847.91,
+          "y": 563.42,
+          "conf": 0.99
+        },
+        {
+          "fid": 109,
+          "x": 811.52,
+          "y": 583.98,
+          "conf": 0.99
+        },
+        {
+          "fid": 110,
+          "x": 774.56,
+          "y": 607.22,
+          "conf": 0.99
+        },
+        {
+          "fid": 111,
+          "x": 743.66,
+          "y": 614.98,
+          "conf": 0.96
+        },
+        {
+          "fid": 112,
+          "x": 717.66,
+          "y": 607.52,
+          "conf": 0.97
+        },
+        {
+          "fid": 113,
+          "x": 693.6,
+          "y": 601.92,
+          "conf": 0.96
+        },
+        {
+          "fid": 114,
+          "x": 668.56,
+          "y": 599.03,
+          "conf": 0.92
+        },
+        {
+          "fid": 115,
+          "x": 643.86,
+          "y": 599.71,
+          "conf": 0.94
+        }
+      ],
+      "n_traj_pass_conf": 9,
+      "cause": "LOCAL_MAX_BUT_NOT_EMITTED",
+      "gate_fail": [
+        {
+          "fid": 108,
+          "local_max": false,
+          "fall_px": 19.99,
+          "rise_px": -20.56
+        },
+        {
+          "fid": 109,
+          "local_max": false,
+          "fall_px": 20.56,
+          "rise_px": -23.24
+        },
+        {
+          "fid": 110,
+          "local_max": false,
+          "fall_px": 23.24,
+          "rise_px": -7.76
+        }
+      ],
+      "local_max_at": 111
+    },
+    {
+      "video_id": "v000117",
+      "gt_frame": 122,
+      "gt_xy": [
+        1048.23,
+        565.05
+      ],
+      "traj_nearby": [
+        {
+          "fid": 118,
+          "x": 734.05,
+          "y": 575.66,
+          "conf": 0.99
+        },
+        {
+          "fid": 119,
+          "x": 826.93,
+          "y": 562.06,
+          "conf": 0.99
+        },
+        {
+          "fid": 120,
+          "x": 911.99,
+          "y": 556.25,
+          "conf": 0.97
+        },
+        {
+          "fid": 121,
+          "x": 983.9,
+          "y": 557.22,
+          "conf": 0.98
+        },
+        {
+          "fid": 122,
+          "x": 1054.46,
+          "y": 558.16,
+          "conf": 0.99
+        },
+        {
+          "fid": 123,
+          "x": 1125.25,
+          "y": 528.36,
+          "conf": 0.98
+        },
+        {
+          "fid": 124,
+          "x": 1190.62,
+          "y": 504.11,
+          "conf": 0.98
+        },
+        {
+          "fid": 125,
+          "x": 1249.66,
+          "y": 486.31,
+          "conf": 0.98
+        },
+        {
+          "fid": 126,
+          "x": 1302.82,
+          "y": 473.4,
+          "conf": 0.97
+        }
+      ],
+      "n_traj_pass_conf": 9,
+      "cause": "NO_LOCAL_MAX",
+      "gate_fail": [
+        {
+          "fid": 119,
+          "local_max": false,
+          "fall_px": -13.6,
+          "rise_px": 5.81
+        },
+        {
+          "fid": 120,
+          "local_max": false,
+          "fall_px": -5.81,
+          "rise_px": -0.97
+        },
+        {
+          "fid": 121,
+          "local_max": false,
+          "fall_px": 0.97,
+          "rise_px": -0.93
+        },
+        {
+          "fid": 122,
+          "local_max": true,
+          "fall_px": 0.93,
+          "rise_px": 29.79
+        },
+        {
+          "fid": 123,
+          "local_max": false,
+          "fall_px": -29.79,
+          "rise_px": 24.26
+        },
+        {
+          "fid": 124,
+          "local_max": false,
+          "fall_px": -24.26,
+          "rise_px": 17.8
+        },
+        {
+          "fid": 125,
+          "local_max": false,
+          "fall_px": -17.8,
+          "rise_px": 12.9
+        }
+      ]
+    }
+  ],
+  "lag": {
+    "n_gt": 92,
+    "n_with_local_max_in_window": 90,
+    "n_no_local_max": 2,
+    "offset_hist": {
+      "-11": 1,
+      "-10": 1,
+      "-9": 2,
+      "-8": 3,
+      "-7": 2,
+      "-6": 1,
+      "-4": 2,
+      "-1": 9,
+      "0": 50,
+      "1": 6,
+      "2": 2,
+      "3": 2,
+      "4": 1,
+      "5": 2,
+      "6": 2,
+      "8": 2,
+      "11": 2
+    },
+    "n_within_tol_1": 65,
+    "lag_window": 12
+  },
+  "caveat": "只在已缓存视频上成立；样本 <20 时不要下结论。"
+}

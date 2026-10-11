@@ -57,6 +57,11 @@ runs/
 tools/out/
 experiments/local/
 
+# ---------- 五之二、C 的实验产物与打包物（可重新生成，不进仓库）----------
+# 仓库根目录下的 out/ 是本地跑 run.py 的输出（predictions.jsonl / run_status.json / run.log）
+# 用 /out/ 锚定根目录：**不要**写成 out/，否则会连 A_tools/out/（A 的分析产物）一起忽略掉
+/out/
+
 
 # ---------- 六、编辑器与系统垃圾文件 ----------
 .vscode/

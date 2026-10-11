@@ -1,0 +1,312 @@
+[
+  {
+    "video": "v000001",
+    "gt_frame": 45,
+    "cause": "NO_DETECT",
+    "y_max_df": -14,
+    "ddy_max_df": -14,
+    "vmag_min_df": -3,
+    "vmag_max_df": 2,
+    "y_span": 161.63001412919994
+  },
+  {
+    "video": "v000001",
+    "gt_frame": 66,
+    "cause": "NO_LOCAL_MAX",
+    "y_max_df": -4,
+    "ddy_max_df": 0,
+    "vmag_min_df": 4,
+    "vmag_max_df": 1,
+    "y_span": 160.5517532323235
+  },
+  {
+    "video": "v000001",
+    "gt_frame": 76,
+    "cause": "NO_LOCAL_MAX",
+    "y_max_df": 2,
+    "ddy_max_df": 2,
+    "vmag_min_df": 2,
+    "vmag_max_df": -1,
+    "y_span": 212.206390328532
+  },
+  {
+    "video": "v000001",
+    "gt_frame": 87,
+    "cause": "NO_LOCAL_MAX",
+    "y_max_df": -6,
+    "ddy_max_df": 2,
+    "vmag_min_df": -3,
+    "vmag_max_df": 1,
+    "y_span": 181.40607039901536
+  },
+  {
+    "video": "v000010",
+    "gt_frame": 25,
+    "cause": "NO_LOCAL_MAX",
+    "y_max_df": -4,
+    "ddy_max_df": -4,
+    "vmag_min_df": -4,
+    "vmag_max_df": 1,
+    "y_span": 72.02500000000003
+  },
+  {
+    "video": "v000019",
+    "gt_frame": 54,
+    "cause": "NO_LOCAL_MAX",
+    "y_max_df": -8,
+    "ddy_max_df": -8,
+    "vmag_min_df": -2,
+    "vmag_max_df": 0,
+    "y_span": 119.95100000000002
+  },
+  {
+    "video": "v000019",
+    "gt_frame": 67,
+    "cause": "NO_LOCAL_MAX",
+    "y_max_df": 2,
+    "ddy_max_df": 2,
+    "vmag_min_df": 2,
+    "vmag_max_df": -2,
+    "y_span": 143.914
+  },
+  {
+    "video": "v000019",
+    "gt_frame": 77,
+    "cause": "NO_LOCAL_MAX",
+    "y_max_df": -4,
+    "ddy_max_df": -4,
+    "vmag_min_df": 4,
+    "vmag_max_df": 0,
+    "y_span": 129.24399999999997
+  },
+  {
+    "video": "v000028",
+    "gt_frame": 35,
+    "cause": "NO_LOCAL_MAX",
+    "y_max_df": -7,
+    "ddy_max_df": -7,
+    "vmag_min_df": 4,
+    "vmag_max_df": 0,
+    "y_span": 135.23399999999992
+  },
+  {
+    "video": "v000037",
+    "gt_frame": 45,
+    "cause": "NO_LOCAL_MAX",
+    "y_max_df": -4,
+    "ddy_max_df": 4,
+    "vmag_min_df": 4,
+    "vmag_max_df": 1,
+    "y_span": 95.87300000000005
+  },
+  {
+    "video": "v000037",
+    "gt_frame": 64,
+    "cause": "NO_LOCAL_MAX",
+    "y_max_df": -9,
+    "ddy_max_df": -9,
+    "vmag_min_df": -9,
+    "vmag_max_df": 2,
+    "y_span": 162.64999999999998
+  },
+  {
+    "video": "v000038",
+    "gt_frame": 112,
+    "cause": "NO_LOCAL_MAX",
+    "y_max_df": 3,
+    "ddy_max_df": 3,
+    "vmag_min_df": 3,
+    "vmag_max_df": -1,
+    "y_span": 278.63100000000003
+  },
+  {
+    "video": "v000038",
+    "gt_frame": 142,
+    "cause": "NO_LOCAL_MAX",
+    "y_max_df": 4,
+    "ddy_max_df": 4,
+    "vmag_min_df": 4,
+    "vmag_max_df": 3,
+    "y_span": 230.808
+  },
+  {
+    "video": "v000057",
+    "gt_frame": 10,
+    "cause": "LOCAL_MAX_BUT_NOT_EMITTED",
+    "y_max_df": 0,
+    "ddy_max_df": -4,
+    "vmag_min_df": -4,
+    "vmag_max_df": -3,
+    "y_span": 75.97499999999997
+  },
+  {
+    "video": "v000057",
+    "gt_frame": 64,
+    "cause": "NO_LOCAL_MAX",
+    "y_max_df": 3,
+    "ddy_max_df": 3,
+    "vmag_min_df": 5,
+    "vmag_max_df": -1,
+    "y_span": 184.077
+  },
+  {
+    "video": "v000066",
+    "gt_frame": 2,
+    "cause": "NO_DETECT",
+    "y_max_df": 2,
+    "ddy_max_df": 9,
+    "vmag_min_df": 9,
+    "vmag_max_df": 2,
+    "y_span": 57.11900000000003
+  },
+  {
+    "video": "v000066",
+    "gt_frame": 83,
+    "cause": "NO_DETECT",
+    "y_max_df": -5,
+    "ddy_max_df": 2,
+    "vmag_min_df": 2,
+    "vmag_max_df": -4,
+    "y_span": 133.47200000000004
+  },
+  {
+    "video": "v000085",
+    "gt_frame": 7,
+    "cause": "NO_LOCAL_MAX",
+    "y_max_df": 4,
+    "ddy_max_df": -1,
+    "vmag_min_df": 1,
+    "vmag_max_df": -2,
+    "y_span": 126.24000000000001
+  },
+  {
+    "video": "v000085",
+    "gt_frame": 16,
+    "cause": "NO_LOCAL_MAX",
+    "y_max_df": 4,
+    "ddy_max_df": 0,
+    "vmag_min_df": 1,
+    "vmag_max_df": -2,
+    "y_span": 123.66199999999998
+  },
+  {
+    "video": "v000094",
+    "gt_frame": 43,
+    "cause": "NO_LOCAL_MAX",
+    "y_max_df": -4,
+    "ddy_max_df": -5,
+    "vmag_min_df": -7,
+    "vmag_max_df": 1,
+    "y_span": 82.68800000000005
+  },
+  {
+    "video": "v000094",
+    "gt_frame": 87,
+    "cause": "NO_LOCAL_MAX",
+    "y_max_df": 4,
+    "ddy_max_df": 0,
+    "vmag_min_df": 2,
+    "vmag_max_df": -2,
+    "y_span": 174.30300000000005
+  },
+  {
+    "video": "v000095",
+    "gt_frame": 107,
+    "cause": "NO_LOCAL_MAX",
+    "y_max_df": -4,
+    "ddy_max_df": 0,
+    "vmag_min_df": 3,
+    "vmag_max_df": -4,
+    "y_span": 75.02800000000002
+  },
+  {
+    "video": "v000095",
+    "gt_frame": 142,
+    "cause": "NO_LOCAL_MAX",
+    "y_max_df": -1,
+    "ddy_max_df": 0,
+    "vmag_min_df": 4,
+    "vmag_max_df": -4,
+    "y_span": 49.085000000000036
+  },
+  {
+    "video": "v000095",
+    "gt_frame": 170,
+    "cause": "NO_LOCAL_MAX",
+    "y_max_df": 0,
+    "ddy_max_df": -1,
+    "vmag_min_df": 2,
+    "vmag_max_df": 4,
+    "y_span": 41.01599999999996
+  },
+  {
+    "video": "v000106",
+    "gt_frame": 7,
+    "cause": "NO_DETECT",
+    "y_max_df": 2,
+    "ddy_max_df": 4,
+    "vmag_min_df": 5,
+    "vmag_max_df": 3,
+    "y_span": 4.3910000000000196
+  },
+  {
+    "video": "v000106",
+    "gt_frame": 120,
+    "cause": "NO_LOCAL_MAX",
+    "y_max_df": -1,
+    "ddy_max_df": -1,
+    "vmag_min_df": -1,
+    "vmag_max_df": 1,
+    "y_span": 37.240999999999985
+  },
+  {
+    "video": "v000106",
+    "gt_frame": 134,
+    "cause": "LOCAL_MAX_BUT_NOT_EMITTED",
+    "y_max_df": -1,
+    "ddy_max_df": -1,
+    "vmag_min_df": 3,
+    "vmag_max_df": -4,
+    "y_span": 47.05800000000005
+  },
+  {
+    "video": "v000106",
+    "gt_frame": 158,
+    "cause": "NO_DETECT",
+    "y_max_df": 5,
+    "ddy_max_df": -1,
+    "vmag_min_df": 5,
+    "vmag_max_df": -5,
+    "y_span": 126.52200000000005
+  },
+  {
+    "video": "v000117",
+    "gt_frame": 89,
+    "cause": "LOCAL_MAX_BUT_NOT_EMITTED",
+    "y_max_df": -4,
+    "ddy_max_df": 0,
+    "vmag_min_df": 4,
+    "vmag_max_df": -4,
+    "y_span": 85.61099999999999
+  },
+  {
+    "video": "v000117",
+    "gt_frame": 111,
+    "cause": "LOCAL_MAX_BUT_NOT_EMITTED",
+    "y_max_df": 0,
+    "ddy_max_df": -1,
+    "vmag_min_df": 4,
+    "vmag_max_df": -4,
+    "y_span": 71.54399999999998
+  },
+  {
+    "video": "v000117",
+    "gt_frame": 122,
+    "cause": "NO_LOCAL_MAX",
+    "y_max_df": -4,
+    "ddy_max_df": -4,
+    "vmag_min_df": 4,
+    "vmag_max_df": -4,
+    "y_span": 102.25299999999993
+  }
+]
