@@ -283,12 +283,7 @@ git commit -m "chore(A): ignore regenerable heat caches (21.8GB) and review medi
 - **§3.3 第二项**：`**/public_data/` 改成 `**/public_data/*` + `!**/public_data/.gitkeep`，两个占位文件已入库（另有已跟踪的 `pingpang/train_data/.gitkeep`）。
 - **仍留在本机、未入库**：`A_tools/cache/pingpang_heat/`（21.8 GB）、`pingpang_{train,val}_cpu|refcpu/`、`A_tools/out/failure_sheet/` 与 `*.jpg`、`acl-recovery/`、`matrix_exp/frames/`、`out/cand_*`。已逐条核实：**没有任何 .bin / 热图 / 拼图 / ACL 残留进入版本库**。
 
-**未完成：push。** `git push origin feat/detection` 报 `Failed to connect to github.com:443 over proxy 127.0.0.1`（exit 128）。网络恢复后执行：
-
-```bash
-git fetch origin
-git log --oneline HEAD..origin/feat/detection   # 先看远端有没有别人的新提交，避免非快进
-git push origin feat/detection
-```
+**push 已完成**（2026-10-12 23:28，VPN 恢复后）：先 `git fetch origin` 确认远端 `feat/detection` 仍是 `35ed1cc`、无他人新提交，再 `git push origin feat/detection` **快进成功** ⇒ `35ed1cc..f05018b`，`origin/feat/detection` = `f05018b`。
+`main`（`b1e1f6c`）与 `feat/bounce` / `feat/evaluation` / `tracking` 均未被触碰，未建 PR。
 
 **顺带登记一个环境问题（与项目代码无关）**：本次 `git add` 一开始被系统拒绝（"访问被拒绝"）。实测原因：工作区根目录与 `A_audit/` 带有沙箱要求的**低完整性标记**，而 `.git/`、`A_tools/`、`out/`、`.venv/` **没有**，因此受限进程无法在这几个目录里新建文件。改用更宽的执行权限后 `add / commit` 全部正常。若以后受限模式下又出现"这几个目录写不进去"，原因相同。
