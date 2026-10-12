@@ -1,0 +1,14 @@
+{
+  "n_frames": 2109,
+  "n_videos": 15,
+  "source": "module",
+  "orig_ms_per_frame": 4.952194973969485,
+  "orig_fps": 201.9306600924154,
+  "落地版 BallDetector": {
+    "ms_per_frame": 1.0895824561764345,
+    "gain": 4.545039199096267,
+    "bit_exact": true,
+    "n_diff_frames": 0,
+    "max_abs_diff": 0.0
+  }
+}

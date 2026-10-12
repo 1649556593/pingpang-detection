@@ -1,0 +1,59 @@
+{
+  "env": {
+    "ok": true,
+    "ort": "1.22.0",
+    "providers": [
+      "TensorrtExecutionProvider",
+      "CUDAExecutionProvider",
+      "CPUExecutionProvider"
+    ],
+    "onnx_in": [
+      [
+        "input",
+        [
+          "batch_size",
+          9,
+          288,
+          512
+        ]
+      ]
+    ],
+    "onnx_out": [
+      [
+        "output",
+        [
+          "batch_size",
+          3,
+          288,
+          512
+        ]
+      ]
+    ]
+  },
+  "numeric": {
+    "n": 6,
+    "heat_max_abs": 0.002149522304534912,
+    "xy_px": 0.00020791918689155864,
+    "conf": 0.00016820430755615234,
+    "same_none": 6,
+    "lat_cpu_ms": 126.80368333330232,
+    "lat_gpu_ms": 7362.6701166666635,
+    "verdict": false
+  },
+  "speed": {
+    "cpu": {
+      "fps_single": 8.178306714308004,
+      "ms_single": 122.27470000000038,
+      "fps_batch": 5.987622279446701,
+      "mbatch": 8,
+      "est_val_min": 4.297955705000013
+    },
+    "cuda": {
+      "fps_single": 49.22214732798857,
+      "ms_single": 20.316058000000794,
+      "fps_batch": 41.48938769920074,
+      "mbatch": 8,
+      "est_val_min": 0.714109438700028
+    }
+  }
+}

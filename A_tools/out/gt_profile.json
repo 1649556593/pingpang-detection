@@ -1,0 +1,387 @@
+{
+  "n_videos": 15,
+  "n_frames_total": 2109,
+  "n_gt_rows": 104,
+  "n_gt_valid": 92,
+  "n_gt_invalid": 12,
+  "per_angle": {
+    "0度": {
+      "videos": 5,
+      "gt_valid": 21,
+      "frames": 615,
+      "gt_per_100f": 3.41,
+      "share_of_gt": 0.2283
+    },
+    "45度": {
+      "videos": 7,
+      "gt_valid": 38,
+      "frames": 904,
+      "gt_per_100f": 4.2,
+      "share_of_gt": 0.413
+    },
+    "90度": {
+      "videos": 3,
+      "gt_valid": 33,
+      "frames": 590,
+      "gt_per_100f": 5.59,
+      "share_of_gt": 0.3587
+    }
+  },
+  "per_video": [
+    {
+      "video_id": "v000001",
+      "angle": "0度",
+      "n_frames": 125,
+      "fps": 25,
+      "w": 1920,
+      "h": 1080,
+      "gt_valid": 6,
+      "gt_invalid": 1,
+      "declared_valid": 6,
+      "valid_per_100f": 4.8,
+      "min_interval_frames": 8,
+      "mean_interval_frames": 12.8,
+      "x_range": [
+        927.95,
+        1103.54
+      ],
+      "y_range": [
+        345.93,
+        497.1
+      ]
+    },
+    {
+      "video_id": "v000010",
+      "angle": "0度",
+      "n_frames": 116,
+      "fps": 25,
+      "w": 1920,
+      "h": 1080,
+      "gt_valid": 3,
+      "gt_invalid": 2,
+      "declared_valid": 3,
+      "valid_per_100f": 2.59,
+      "min_interval_frames": 10,
+      "mean_interval_frames": 20.5,
+      "x_range": [
+        921.37,
+        1066.33
+      ],
+      "y_range": [
+        368.9,
+        443.53
+      ]
+    },
+    {
+      "video_id": "v000019",
+      "angle": "0度",
+      "n_frames": 178,
+      "fps": 25,
+      "w": 1920,
+      "h": 1080,
+      "gt_valid": 6,
+      "gt_invalid": 1,
+      "declared_valid": 6,
+      "valid_per_100f": 3.37,
+      "min_interval_frames": 10,
+      "mean_interval_frames": 18.0,
+      "x_range": [
+        860.71,
+        1090.35
+      ],
+      "y_range": [
+        467.84,
+        603.29
+      ]
+    },
+    {
+      "video_id": "v000028",
+      "angle": "0度",
+      "n_frames": 101,
+      "fps": 25,
+      "w": 1920,
+      "h": 1080,
+      "gt_valid": 2,
+      "gt_invalid": 1,
+      "declared_valid": 2,
+      "valid_per_100f": 1.98,
+      "min_interval_frames": 23,
+      "mean_interval_frames": 23.0,
+      "x_range": [
+        893.61,
+        914.29
+      ],
+      "y_range": [
+        582.52,
+        600.73
+      ]
+    },
+    {
+      "video_id": "v000037",
+      "angle": "0度",
+      "n_frames": 95,
+      "fps": 25,
+      "w": 1920,
+      "h": 1080,
+      "gt_valid": 4,
+      "gt_invalid": 0,
+      "declared_valid": 4,
+      "valid_per_100f": 4.21,
+      "min_interval_frames": 9,
+      "mean_interval_frames": 13.0,
+      "x_range": [
+        904.07,
+        1104.7
+      ],
+      "y_range": [
+        392.26,
+        486.99
+      ]
+    },
+    {
+      "video_id": "v000038",
+      "angle": "45度",
+      "n_frames": 197,
+      "fps": 25,
+      "w": 1920,
+      "h": 1080,
+      "gt_valid": 6,
+      "gt_invalid": 0,
+      "declared_valid": 6,
+      "valid_per_100f": 3.05,
+      "min_interval_frames": 13,
+      "mean_interval_frames": 16.4,
+      "x_range": [
+        574.36,
+        999.72
+      ],
+      "y_range": [
+        457.05,
+        616.38
+      ]
+    },
+    {
+      "video_id": "v000047",
+      "angle": "45度",
+      "n_frames": 89,
+      "fps": 25,
+      "w": 1920,
+      "h": 1080,
+      "gt_valid": 3,
+      "gt_invalid": 2,
+      "declared_valid": 3,
+      "valid_per_100f": 3.37,
+      "min_interval_frames": 26,
+      "mean_interval_frames": 26.5,
+      "x_range": [
+        1137.07,
+        1207.79
+      ],
+      "y_range": [
+        515.62,
+        544.08
+      ]
+    },
+    {
+      "video_id": "v000057",
+      "angle": "45度",
+      "n_frames": 131,
+      "fps": 25,
+      "w": 1920,
+      "h": 1080,
+      "gt_valid": 7,
+      "gt_invalid": 0,
+      "declared_valid": 7,
+      "valid_per_100f": 5.34,
+      "min_interval_frames": 10,
+      "mean_interval_frames": 16.2,
+      "x_range": [
+        861.99,
+        1319.69
+      ],
+      "y_range": [
+        474.83,
+        600.27
+      ]
+    },
+    {
+      "video_id": "v000066",
+      "angle": "45度",
+      "n_frames": 113,
+      "fps": 25,
+      "w": 1920,
+      "h": 1080,
+      "gt_valid": 7,
+      "gt_invalid": 1,
+      "declared_valid": 7,
+      "valid_per_100f": 6.19,
+      "min_interval_frames": 9,
+      "mean_interval_frames": 13.5,
+      "x_range": [
+        810.05,
+        1347.14
+      ],
+      "y_range": [
+        473.85,
+        613.99
+      ]
+    },
+    {
+      "video_id": "v000075",
+      "angle": "45度",
+      "n_frames": 68,
+      "fps": 25,
+      "w": 1920,
+      "h": 1080,
+      "gt_valid": 4,
+      "gt_invalid": 0,
+      "declared_valid": 4,
+      "valid_per_100f": 5.88,
+      "min_interval_frames": 11,
+      "mean_interval_frames": 14.0,
+      "x_range": [
+        1034.49,
+        1306.95
+      ],
+      "y_range": [
+        463.07,
+        554.21
+      ]
+    },
+    {
+      "video_id": "v000085",
+      "angle": "45度",
+      "n_frames": 208,
+      "fps": 25,
+      "w": 1920,
+      "h": 1080,
+      "gt_valid": 6,
+      "gt_invalid": 0,
+      "declared_valid": 6,
+      "valid_per_100f": 2.88,
+      "min_interval_frames": 9,
+      "mean_interval_frames": 24.2,
+      "x_range": [
+        867.87,
+        1315.77
+      ],
+      "y_range": [
+        422.89,
+        568.91
+      ]
+    },
+    {
+      "video_id": "v000094",
+      "angle": "45度",
+      "n_frames": 98,
+      "fps": 25,
+      "w": 1920,
+      "h": 1080,
+      "gt_valid": 5,
+      "gt_invalid": 0,
+      "declared_valid": 5,
+      "valid_per_100f": 5.1,
+      "min_interval_frames": 8,
+      "mean_interval_frames": 11.0,
+      "x_range": [
+        787.5,
+        1191.3
+      ],
+      "y_range": [
+        442.49,
+        577.73
+      ]
+    },
+    {
+      "video_id": "v000095",
+      "angle": "90度",
+      "n_frames": 221,
+      "fps": 25,
+      "w": 1920,
+      "h": 1080,
+      "gt_valid": 15,
+      "gt_invalid": 2,
+      "declared_valid": 15,
+      "valid_per_100f": 6.79,
+      "min_interval_frames": 8,
+      "mean_interval_frames": 12.3,
+      "x_range": [
+        756.01,
+        1129.23
+      ],
+      "y_range": [
+        627.77,
+        698.28
+      ]
+    },
+    {
+      "video_id": "v000106",
+      "angle": "90度",
+      "n_frames": 191,
+      "fps": 25,
+      "w": 1920,
+      "h": 1080,
+      "gt_valid": 11,
+      "gt_invalid": 0,
+      "declared_valid": 11,
+      "valid_per_100f": 5.76,
+      "min_interval_frames": 11,
+      "mean_interval_frames": 15.1,
+      "x_range": [
+        776.55,
+        1159.75
+      ],
+      "y_range": [
+        450.65,
+        556.98
+      ]
+    },
+    {
+      "video_id": "v000117",
+      "angle": "90度",
+      "n_frames": 178,
+      "fps": 25,
+      "w": 1920,
+      "h": 1080,
+      "gt_valid": 7,
+      "gt_invalid": 2,
+      "declared_valid": 7,
+      "valid_per_100f": 3.93,
+      "min_interval_frames": 10,
+      "mean_interval_frames": 15.7,
+      "x_range": [
+        757.05,
+        1184.38
+      ],
+      "y_range": [
+        551.03,
+        628.07
+      ]
+    }
+  ],
+  "gt_geometry": {
+    "x": {
+      "min": 574.36,
+      "max": 1347.14,
+      "mean": 1007.2
+    },
+    "y": {
+      "min": 345.93,
+      "max": 698.28,
+      "mean": 535.1
+    },
+    "min_landing_interval_frames": 8,
+    "median_landing_interval_frames": 13.0
+  },
+  "min_gap_check": {
+    "solution_MIN_GAP": 10,
+    "gt_min_interval": 8,
+    "conclusion": "⚠ 存在间隔 < MIN_GAP 的 GT 落点：MIN_GAP=10 会**物理上无法**报出这些点"
+  },
+  "budget": {
+    "note": "帧号 ±1 + 50px 是本层唯一的评分容差；本表是 A 的误差预算基线",
+    "heatmap_quantization_px": 3.75,
+    "implication": "热图解码本身的量化下界约 3.75px，占 50px 容差的 7.5%"
+  },
+  "disclaimer": "团队自测口径，非官方分数。"
+}

@@ -1,0 +1,21 @@
+{
+  "n_frames": 2109,
+  "n_videos": 15,
+  "source": "local",
+  "orig_ms_per_frame": 13.194882503557158,
+  "orig_fps": 75.7869575367885,
+  "B_预分配槽位+concat": {
+    "ms_per_frame": 5.279211522046909,
+    "gain": 2.4994040205536425,
+    "bit_exact": true,
+    "n_diff_frames": 0,
+    "max_abs_diff": 0.0
+  },
+  "C_12槽环形零拷贝": {
+    "ms_per_frame": 3.937043195832188,
+    "gain": 3.3514700873806658,
+    "bit_exact": true,
+    "n_diff_frames": 0,
+    "max_abs_diff": 0.0
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "provider": "CPUExecutionProvider",
+  "frames_per_video": 40,
+  "n_frames": 600,
+  "n_detected": 430,
+  "n_diff_frames": 0,
+  "bad_videos": [],
+  "per_video": [
+    {
+      "video_id": "v000001",
+      "frames": 40,
+      "diff": 0
+    },
+    {
+      "video_id": "v000010",
+      "frames": 40,
+      "diff": 0
+    },
+    {
+      "video_id": "v000019",
+      "frames": 40,
+      "diff": 0
+    },
+    {
+      "video_id": "v000028",
+      "frames": 40,
+      "diff": 0
+    },
+    {
+      "video_id": "v000037",
+      "frames": 40,
+      "diff": 0
+    },
+    {
+      "video_id": "v000038",
+      "frames": 40,
+      "diff": 0
+    },
+    {
+      "video_id": "v000047",
+      "frames": 40,
+      "diff": 0
+    },
+    {
+      "video_id": "v000057",
+      "frames": 40,
+      "diff": 0
+    },
+    {
+      "video_id": "v000066",
+      "frames": 40,
+      "diff": 0
+    },
+    {
+      "video_id": "v000075",
+      "frames": 40,
+      "diff": 0
+    },
+    {
+      "video_id": "v000085",
+      "frames": 40,
+      "diff": 0
+    },
+    {
+      "video_id": "v000094",
+      "frames": 40,
+      "diff": 0
+    },
+    {
+      "video_id": "v000095",
+      "frames": 40,
+      "diff": 0
+    },
+    {
+      "video_id": "v000106",
+      "frames": 40,
+      "diff": 0
+    },
+    {
+      "video_id": "v000117",
+      "frames": 40,
+      "diff": 0
+    }
+  ],
+  "bit_exact": true
+}
