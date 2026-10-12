@@ -14,7 +14,8 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
-from tracking import TrajectoryBuilder, filter_candidates, x_residual  # noqa: E402
+from tracking import (TrajectoryBuilder, classify_bounce_miss,  # noqa: E402
+                      filter_candidates, kink_value, x_residual)
 
 CONTACTS = [20, 60, 100]
 SEGS = [(-20, 20), (20, 60), (60, 100), (100, 140)]
@@ -140,6 +141,25 @@ def main() -> int:
           segs >= 2 and len(cuts) >= 1,
           "段数=%d  切换处=%d  (%s)"
           % (segs, len(cuts), cuts[0].reason if cuts else "-"))
+
+    # 9) 触台拐折量：触台（图像 y 先增后减）⇒ 强负拐折；飞行最高点 ⇒ 正拐折
+    traj_bounce = [(t, 0.0,
+                    300.0 + 8.0 * t if t <= 5 else 340.0 - 8.0 * (t - 5), 0.9)
+                   for t in range(10)]
+    traj_apex = [(t, 0.0, 400.0 + 0.5 * (t - 5) ** 2, 0.9) for t in range(10)]
+    k_b = kink_value(traj_bounce, 5)
+    k_a = kink_value(traj_apex, 5)
+    check("9 拐折量符号正确（触台=负 / 最高点=正）",
+          k_b is not None and k_b < -12 and k_a is not None and k_a > 0,
+          "触台拐折=%.1f  最高点拐折=%.1f" % (k_b, k_a))
+
+    # 10) 漏检成因分类：触台帧有洞 → HOLE_AT_BOUNCE；飞行最高点 → WRONG_SIGN_KINK
+    c_hole = classify_bounce_miss(traj_bounce, 99, "45度")      # 没有 fid=100 的点
+    c_apex = classify_bounce_miss(traj_apex, 5, "45度")         # 拐折为正
+    check("10 漏检成因分类器可用",
+          c_hole["cause"] == "HOLE_AT_BOUNCE"
+          and c_apex["cause"] == "WRONG_SIGN_KINK",
+          "洞=%s  拐折=%s" % (c_hole["cause"], c_apex["cause"]))
 
     print("=" * 74)
     ok = all(RESULTS)

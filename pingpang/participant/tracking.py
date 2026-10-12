@@ -602,6 +602,156 @@ def filter_candidates(cands: list, pts: dict, cfg: dict | None = None,
     return out
 
 
+# ── 触台判据支持诊断（方向二，2026-10-12）────────────────────────────────────
+# 背景：想靠"补轨迹洞"把 C 定稿规则下剩的 10 个 LOST_GAP 救回来，逐帧拆完后
+# 证明这条路线**不可行**——它们不是"轨迹洞"，而是 C 的门控 / 视频开头无锚点 /
+# 拐折偏弱（详见下方 classify_bounce_miss 的分类说明）。
+# 这里用纯标准库复现 C 的两个核心量（kink、速度比），并把"漏检原因"固化成一个
+# 可复用的分类函数，团队以后不必再手动翻日志。
+KINK_TH_BY_ANGLE = {"0": 5.0, "45": 18.0, "90": 16.0}   # 与 C 定稿一致（px/帧²）
+CONF_MIN_BY_ANGLE = {"0": 0.0, "45": 0.86, "90": 0.86}   # C 补丁新增点的 conf 门槛
+MAX_SPEED_RATIO = 4.0                                    # C 速度连续性门槛
+
+
+def kink_value(traj: list, j: int) -> float | None:
+    """复现 C 的 y 速度拐折量：v_after - v_before（px/帧²）。
+
+    traj 元素形如 (fid, x, y, conf)，按 fid 升序。负值 = 由慢突然变快（触台），
+    正值 = 飞行最高点方向。None = 端点或时间不可用。
+    """
+    if j is None or j <= 0 or j + 1 >= len(traj):
+        return None
+    dt_b = traj[j][0] - traj[j - 1][0]
+    dt_a = traj[j + 1][0] - traj[j][0]
+    if dt_b <= 0 or dt_a <= 0:
+        return None
+    v_b = (traj[j][2] - traj[j - 1][2]) / dt_b
+    v_a = (traj[j + 1][2] - traj[j][2]) / dt_a
+    return v_a - v_b
+
+
+def bounce_speed_ratio(traj: list, j: int) -> float | None:
+    """复现 C 的"拐点前后 2D 速度大小之比"，None=无法判断或一方近乎静止。"""
+    if j is None or j < 2 or j + 2 >= len(traj):
+        return None
+    dt_b = traj[j][0] - traj[j - 2][0]
+    dt_a = traj[j + 2][0] - traj[j][0]
+    if dt_b <= 0 or dt_a <= 0:
+        return None
+    vb = math.hypot(traj[j][1] - traj[j - 2][1],
+                    traj[j][2] - traj[j - 2][2]) / dt_b
+    va = math.hypot(traj[j + 2][1] - traj[j][1],
+                    traj[j + 2][2] - traj[j][2]) / dt_a
+    if min(vb, va) <= 0.5:
+        return None
+    return max(vb, va) / min(vb, va)
+
+
+def classify_bounce_miss(traj: list, gt_frame: int, angle: str = "45度",
+                         image_height: float = 1080.0,
+                         kink_thresholds: dict | None = None,
+                         conf_min_by_angle: dict | None = None,
+                         max_speed_ratio: float | None = None,
+                         existing: list | None = None,
+                         min_gap: int = 10) -> dict:
+    """诊断"某个 GT 落点为什么没报出来"，把原因归到明确的类别。
+
+    参数
+    ----
+    traj      : [(fid, x, y, conf), ...]，按 fid 升序。fid 是"处理帧号"，
+                A 缓存里等于真实帧 + 1（与 C 的口径一致）。
+    gt_frame  : 真实帧号（0 基）。
+    angle     : "0度"/"45度"/"90度"。
+    existing  : 已报出的落点（dict 或对象，含 frame_id/x/y），用于判断去重。
+    其余为 C 的门控参数，默认值与 C 定稿一致。
+
+    返回 {"frame","fid","angle","cause","kink","conf","speed_ratio","detail"}。
+
+    cause 取值与公开验证集 10 个 LOST_GAP 的实测对应关系：
+      HOLE_AT_BOUNCE   触台帧没有检测点（含视频开头无锚点）      3 个
+      WEAK_KINK        拐折存在但低于该视角阈值                   3 个
+      WRONG_SIGN_KINK  拐折为正（该视角球朝镜头飞）               1 个
+      GATED_MIN_GAP    拐折够强但被更早的强拐折吃掉最小间隔       2 个
+      GATED_SPEED      拐折够强但前后速度比过大被剔               1 个
+      GATED_CONF / GATED_DEDUP / KINK_OK_UNEXPLAINED             其它门控/待查
+
+    ⚠ 结论：这些 LOST_GAP **都不是"补轨迹洞"能救的**。线性插值会把拐折抹成 0
+    （见模块 docstring 设计原则 2），而真正卡住它们的是 C 的门控与视频开头缺数据。
+    """
+    th_by_angle = dict(KINK_TH_BY_ANGLE)
+    if kink_thresholds:
+        th_by_angle.update(kink_thresholds)
+    conf_by_angle = dict(CONF_MIN_BY_ANGLE)
+    if conf_min_by_angle:
+        conf_by_angle.update(conf_min_by_angle)
+    mr = MAX_SPEED_RATIO if max_speed_ratio is None else float(max_speed_ratio)
+    key = "".join(ch for ch in str(angle) if ch.isdigit()) or "45"
+    thr = float(th_by_angle.get(key, 16.0))
+    if image_height and image_height > 0:
+        thr *= float(image_height) / 1080.0
+
+    fid = int(gt_frame) + 1
+    idx = next((i for i, t in enumerate(traj) if t[0] == fid), None)
+    base = {"frame": int(gt_frame), "fid": fid, "angle": str(angle),
+            "threshold": round(thr, 2)}
+    if idx is None:
+        near = [t for t in traj if abs(t[0] - fid) <= 2]
+        if not near:
+            return {**base, "cause": "HOLE_AT_BOUNCE",
+                    "detail": "触台帧无检测，且 ±2 帧内也无点（视频开头/整段缺失）"}
+        return {**base, "cause": "HOLE_AT_BOUNCE",
+                "detail": "触台帧无检测，±2 帧内有点但插值会抹平拐折，不补"}
+
+    k = kink_value(traj, idx)
+    conf = float(traj[idx][3])
+    sr = bounce_speed_ratio(traj, idx)
+    base.update({"kink": None if k is None else round(k, 2),
+                 "conf": round(conf, 3),
+                 "speed_ratio": None if sr is None else round(sr, 2)})
+    if k is None:
+        return {**base, "cause": "KINK_UNDEFINED", "detail": "拐折无法计算（端点）"}
+    if k > 0:
+        return {**base, "cause": "WRONG_SIGN_KINK",
+                "detail": "拐折为正（该视角球朝镜头飞，撞台在图像 y 上不反转）"}
+    if k > -thr:
+        return {**base, "cause": "WEAK_KINK",
+                "detail": "拐折 %.1f 未到阈值 %.1f" % (k, thr)}
+    # 拐折够强，逐个查门控（顺序与 C 的流水线一致）
+    for j in range(1, idx):
+        kj = kink_value(traj, j)
+        if kj is not None and kj <= -thr and (traj[idx][0] - traj[j][0]) < min_gap:
+            return {**base, "cause": "GATED_MIN_GAP",
+                    "detail": "更早的强拐折 fid=%d 吃掉了最小间隔" % traj[j][0]}
+    if sr is not None and sr > mr:
+        return {**base, "cause": "GATED_SPEED",
+                "detail": "速度比 %.1f > %.1f，被连续性规则剔" % (sr, mr)}
+    cmin = float(conf_by_angle.get(key, 0.86))
+    if conf < cmin:
+        return {**base, "cause": "GATED_CONF",
+                "detail": "conf %.2f < 该视角门槛 %.2f" % (conf, cmin)}
+    if existing:
+        for e in existing:
+            f = _get_attr(e, "frame_id")
+            x = _get_attr(e, "x")
+            y = _get_attr(e, "y")
+            if f is None or x is None or y is None:
+                continue
+            if abs(int(f) - int(gt_frame)) <= 1 and \
+                    math.hypot(float(x) - traj[idx][1],
+                               float(y) - traj[idx][2]) <= 60.0:
+                return {**base, "cause": "GATED_DEDUP",
+                        "detail": "与已有落点 frame=%s 距离≤60px 被去重" % f}
+    return {**base, "cause": "KINK_OK_UNEXPLAINED",
+            "detail": "拐折够强且未命中已知门控，需要再查"}
+
+
+def _get_attr(obj, key):
+    """同时支持 dict 与对象。"""
+    if isinstance(obj, dict):
+        return obj.get(key)
+    return getattr(obj, key, None)
+
+
 # ── 便捷入口：从检测日志文件构建 ────────────────────────────────────────────
 def build_from_jsonl(path: str | Path, video_id: str | None = None,
                      cfg: dict | None = None) -> TrackResult:
