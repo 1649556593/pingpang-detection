@@ -26,7 +26,7 @@ from urllib.parse import urljoin
 REPO = Path(__file__).resolve().parent.parent
 DEFAULT_DEST = REPO / "wheels" / "gpu"
 
-# (包名, 版本, 文件名片段或 None) —— 与 requirements-local-gpu.txt 一一对应。
+# (包名, 版本, 文件名片段或 None) —— 与 A_tools/requirements-local-gpu.txt 一一对应。
 # 文件片段用来在"同版本多平台"里选中 Windows/cp311 的那个轮子。
 WANTED: list[tuple[str, str, str | None]] = [
     ("numpy", "1.26.4", "cp311-cp311-win_amd64"),

@@ -68,7 +68,7 @@ def env_section() -> dict:
         import av, cv2  # noqa: F401
         print(f"  av / cv2      : {av.__version__} / {cv2.__version__}")
     except Exception as e:  # noqa: BLE001
-        print(f"  ⚠ av / cv2 缺失：{e}（走 pip install -r requirements-local-gpu.txt）")
+        print(f"  ⚠ av / cv2 缺失：{e}（走 pip install -r A_tools/requirements-local-gpu.txt）")
 
     from A_tools.ort_backend import _add_nvidia_dll_dirs
     dirs = _add_nvidia_dll_dirs()

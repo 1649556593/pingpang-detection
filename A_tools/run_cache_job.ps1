@@ -9,7 +9,7 @@
 # kind of work you do NOT want to lose. Start-Process gives a detached process whose
 # stdout/stderr go to a log file under A_tools/out/.
 #
-# ASCII-only on purpose (see requirements-local-gpu.txt header).
+# ASCII-only on purpose (see A_tools/requirements-local-gpu.txt header).
 #
 # After it finishes:
 #   .\.venv\Scripts\python -m A_tools.cache_detections --verify --set train --expect-device cuda
