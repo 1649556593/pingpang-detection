@@ -1,0 +1,79 @@
+{
+  "env": {
+    "ok": true,
+    "ort": "1.22.0",
+    "providers": [
+      "TensorrtExecutionProvider",
+      "CUDAExecutionProvider",
+      "CPUExecutionProvider"
+    ],
+    "onnx_in": [
+      [
+        "input",
+        [
+          "batch_size",
+          9,
+          288,
+          512
+        ]
+      ]
+    ],
+    "onnx_out": [
+      [
+        "output",
+        [
+          "batch_size",
+          3,
+          288,
+          512
+        ]
+      ]
+    ]
+  },
+  "numeric": {
+    "n": 6,
+    "heat_max_abs": 0.002149522304534912,
+    "xy_px": 0.00020791918689155864,
+    "conf": 0.00016820430755615234,
+    "same_none": 6,
+    "lat_cpu_ms": 120.51473333334191,
+    "lat_gpu_ms": 84.8391833333532,
+    "verdict": true
+  },
+  "speed": {
+    "cpu": {
+      "fps_single": 6.123170332793966,
+      "ms_single": 163.31409150000013,
+      "fps_batch": 6.0693692734514935,
+      "mbatch": 8,
+      "est_val_min": 5.740490316225005
+    },
+    "cuda": {
+      "fps_single": 46.05371050831013,
+      "ms_single": 21.713776999999936,
+      "fps_batch": 45.51501214818336,
+      "mbatch": 8,
+      "est_val_min": 0.7632392615499979
+    }
+  },
+  "e2e": {
+    "cpu": {
+      "provider": "CPUExecutionProvider",
+      "frames": 80,
+      "wall_s": 16.124005600000146,
+      "fps": 4.961546279790381,
+      "decode_s": 0.3061475999988943,
+      "pre_s": 0.8915465000009135,
+      "infer_s": 14.112142700000504
+    },
+    "cuda": {
+      "provider": "CUDAExecutionProvider",
+      "frames": 80,
+      "wall_s": 2.8085383000000093,
+      "fps": 28.484567933433464,
+      "decode_s": 0.13968790000012632,
+      "pre_s": 0.4209048999989591,
+      "infer_s": 1.917154499999242
+    }
+  }
+}

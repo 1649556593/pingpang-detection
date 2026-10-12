@@ -1,0 +1,2720 @@
+{
+  "官方基线（离散局部极大，先到先得 + MIN_GAP=10）": {
+    "tp": 61,
+    "fp": 47,
+    "fn": 31,
+    "precision": 0.5648,
+    "recall": 0.663,
+    "f1": 0.61,
+    "per_angle": {
+      "0度": {
+        "tp": 10,
+        "fp": 17,
+        "fn": 11,
+        "f1": 0.4167
+      },
+      "45度": {
+        "tp": 28,
+        "fp": 19,
+        "fn": 10,
+        "f1": 0.6588
+      },
+      "90度": {
+        "tp": 23,
+        "fp": 11,
+        "fn": 10,
+        "f1": 0.6866
+      }
+    },
+    "detail": [
+      {
+        "video_id": "v000001",
+        "n_gt": 6,
+        "n_pred": 4,
+        "tp": 2,
+        "fp": 2,
+        "fn": 4
+      },
+      {
+        "video_id": "v000010",
+        "n_gt": 3,
+        "n_pred": 7,
+        "tp": 2,
+        "fp": 5,
+        "fn": 1
+      },
+      {
+        "video_id": "v000019",
+        "n_gt": 6,
+        "n_pred": 6,
+        "tp": 3,
+        "fp": 3,
+        "fn": 3
+      },
+      {
+        "video_id": "v000028",
+        "n_gt": 2,
+        "n_pred": 5,
+        "tp": 1,
+        "fp": 4,
+        "fn": 1
+      },
+      {
+        "video_id": "v000037",
+        "n_gt": 4,
+        "n_pred": 5,
+        "tp": 2,
+        "fp": 3,
+        "fn": 2
+      },
+      {
+        "video_id": "v000038",
+        "n_gt": 6,
+        "n_pred": 9,
+        "tp": 4,
+        "fp": 5,
+        "fn": 2
+      },
+      {
+        "video_id": "v000047",
+        "n_gt": 3,
+        "n_pred": 5,
+        "tp": 3,
+        "fp": 2,
+        "fn": 0
+      },
+      {
+        "video_id": "v000057",
+        "n_gt": 7,
+        "n_pred": 8,
+        "tp": 5,
+        "fp": 3,
+        "fn": 2
+      },
+      {
+        "video_id": "v000066",
+        "n_gt": 7,
+        "n_pred": 7,
+        "tp": 5,
+        "fp": 2,
+        "fn": 2
+      },
+      {
+        "video_id": "v000075",
+        "n_gt": 4,
+        "n_pred": 4,
+        "tp": 4,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "video_id": "v000085",
+        "n_gt": 6,
+        "n_pred": 9,
+        "tp": 4,
+        "fp": 5,
+        "fn": 2
+      },
+      {
+        "video_id": "v000094",
+        "n_gt": 5,
+        "n_pred": 5,
+        "tp": 3,
+        "fp": 2,
+        "fn": 2
+      },
+      {
+        "video_id": "v000095",
+        "n_gt": 15,
+        "n_pred": 14,
+        "tp": 12,
+        "fp": 2,
+        "fn": 3
+      },
+      {
+        "video_id": "v000106",
+        "n_gt": 11,
+        "n_pred": 9,
+        "tp": 7,
+        "fp": 2,
+        "fn": 4
+      },
+      {
+        "video_id": "v000117",
+        "n_gt": 7,
+        "n_pred": 11,
+        "tp": 4,
+        "fp": 7,
+        "fn": 3
+      }
+    ],
+    "precision_score_75": 44.05
+  },
+  "官方判据 + trim": {
+    "tp": 58,
+    "fp": 35,
+    "fn": 34,
+    "precision": 0.6237,
+    "recall": 0.6304,
+    "f1": 0.627,
+    "per_angle": {
+      "0度": {
+        "tp": 10,
+        "fp": 12,
+        "fn": 11,
+        "f1": 0.4651
+      },
+      "45度": {
+        "tp": 25,
+        "fp": 15,
+        "fn": 13,
+        "f1": 0.641
+      },
+      "90度": {
+        "tp": 23,
+        "fp": 8,
+        "fn": 10,
+        "f1": 0.7188
+      }
+    },
+    "detail": [
+      {
+        "video_id": "v000001",
+        "n_gt": 6,
+        "n_pred": 3,
+        "tp": 2,
+        "fp": 1,
+        "fn": 4
+      },
+      {
+        "video_id": "v000010",
+        "n_gt": 3,
+        "n_pred": 6,
+        "tp": 2,
+        "fp": 4,
+        "fn": 1
+      },
+      {
+        "video_id": "v000019",
+        "n_gt": 6,
+        "n_pred": 5,
+        "tp": 3,
+        "fp": 2,
+        "fn": 3
+      },
+      {
+        "video_id": "v000028",
+        "n_gt": 2,
+        "n_pred": 4,
+        "tp": 1,
+        "fp": 3,
+        "fn": 1
+      },
+      {
+        "video_id": "v000037",
+        "n_gt": 4,
+        "n_pred": 4,
+        "tp": 2,
+        "fp": 2,
+        "fn": 2
+      },
+      {
+        "video_id": "v000038",
+        "n_gt": 6,
+        "n_pred": 8,
+        "tp": 4,
+        "fp": 4,
+        "fn": 2
+      },
+      {
+        "video_id": "v000047",
+        "n_gt": 3,
+        "n_pred": 4,
+        "tp": 2,
+        "fp": 2,
+        "fn": 1
+      },
+      {
+        "video_id": "v000057",
+        "n_gt": 7,
+        "n_pred": 7,
+        "tp": 4,
+        "fp": 3,
+        "fn": 3
+      },
+      {
+        "video_id": "v000066",
+        "n_gt": 7,
+        "n_pred": 6,
+        "tp": 5,
+        "fp": 1,
+        "fn": 2
+      },
+      {
+        "video_id": "v000075",
+        "n_gt": 4,
+        "n_pred": 3,
+        "tp": 3,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "video_id": "v000085",
+        "n_gt": 6,
+        "n_pred": 8,
+        "tp": 4,
+        "fp": 4,
+        "fn": 2
+      },
+      {
+        "video_id": "v000094",
+        "n_gt": 5,
+        "n_pred": 4,
+        "tp": 3,
+        "fp": 1,
+        "fn": 2
+      },
+      {
+        "video_id": "v000095",
+        "n_gt": 15,
+        "n_pred": 13,
+        "tp": 12,
+        "fp": 1,
+        "fn": 3
+      },
+      {
+        "video_id": "v000106",
+        "n_gt": 11,
+        "n_pred": 8,
+        "tp": 7,
+        "fp": 1,
+        "fn": 4
+      },
+      {
+        "video_id": "v000117",
+        "n_gt": 7,
+        "n_pred": 10,
+        "tp": 4,
+        "fp": 6,
+        "fn": 3
+      }
+    ],
+    "precision_score_75": 45.62
+  },
+  "NMS half=2 win=5 pick=kink trim": {
+    "tp": 54,
+    "fp": 36,
+    "fn": 38,
+    "precision": 0.6,
+    "recall": 0.587,
+    "f1": 0.5934,
+    "per_angle": {
+      "0度": {
+        "tp": 10,
+        "fp": 12,
+        "fn": 11,
+        "f1": 0.4651
+      },
+      "45度": {
+        "tp": 22,
+        "fp": 16,
+        "fn": 16,
+        "f1": 0.5789
+      },
+      "90度": {
+        "tp": 22,
+        "fp": 8,
+        "fn": 11,
+        "f1": 0.6984
+      }
+    },
+    "detail": [
+      {
+        "video_id": "v000001",
+        "n_gt": 6,
+        "n_pred": 3,
+        "tp": 2,
+        "fp": 1,
+        "fn": 4
+      },
+      {
+        "video_id": "v000010",
+        "n_gt": 3,
+        "n_pred": 6,
+        "tp": 2,
+        "fp": 4,
+        "fn": 1
+      },
+      {
+        "video_id": "v000019",
+        "n_gt": 6,
+        "n_pred": 5,
+        "tp": 3,
+        "fp": 2,
+        "fn": 3
+      },
+      {
+        "video_id": "v000028",
+        "n_gt": 2,
+        "n_pred": 4,
+        "tp": 1,
+        "fp": 3,
+        "fn": 1
+      },
+      {
+        "video_id": "v000037",
+        "n_gt": 4,
+        "n_pred": 4,
+        "tp": 2,
+        "fp": 2,
+        "fn": 2
+      },
+      {
+        "video_id": "v000038",
+        "n_gt": 6,
+        "n_pred": 8,
+        "tp": 4,
+        "fp": 4,
+        "fn": 2
+      },
+      {
+        "video_id": "v000047",
+        "n_gt": 3,
+        "n_pred": 3,
+        "tp": 1,
+        "fp": 2,
+        "fn": 2
+      },
+      {
+        "video_id": "v000057",
+        "n_gt": 7,
+        "n_pred": 7,
+        "tp": 4,
+        "fp": 3,
+        "fn": 3
+      },
+      {
+        "video_id": "v000066",
+        "n_gt": 7,
+        "n_pred": 6,
+        "tp": 5,
+        "fp": 1,
+        "fn": 2
+      },
+      {
+        "video_id": "v000075",
+        "n_gt": 4,
+        "n_pred": 3,
+        "tp": 1,
+        "fp": 2,
+        "fn": 3
+      },
+      {
+        "video_id": "v000085",
+        "n_gt": 6,
+        "n_pred": 7,
+        "tp": 4,
+        "fp": 3,
+        "fn": 2
+      },
+      {
+        "video_id": "v000094",
+        "n_gt": 5,
+        "n_pred": 4,
+        "tp": 3,
+        "fp": 1,
+        "fn": 2
+      },
+      {
+        "video_id": "v000095",
+        "n_gt": 15,
+        "n_pred": 13,
+        "tp": 11,
+        "fp": 2,
+        "fn": 4
+      },
+      {
+        "video_id": "v000106",
+        "n_gt": 11,
+        "n_pred": 8,
+        "tp": 7,
+        "fp": 1,
+        "fn": 4
+      },
+      {
+        "video_id": "v000117",
+        "n_gt": 7,
+        "n_pred": 9,
+        "tp": 4,
+        "fp": 5,
+        "fn": 3
+      }
+    ],
+    "precision_score_75": 43.56
+  },
+  "NMS half=2 win=5 pick=fall trim": {
+    "tp": 56,
+    "fp": 36,
+    "fn": 36,
+    "precision": 0.6087,
+    "recall": 0.6087,
+    "f1": 0.6087,
+    "per_angle": {
+      "0度": {
+        "tp": 10,
+        "fp": 12,
+        "fn": 11,
+        "f1": 0.4651
+      },
+      "45度": {
+        "tp": 24,
+        "fp": 16,
+        "fn": 14,
+        "f1": 0.6154
+      },
+      "90度": {
+        "tp": 22,
+        "fp": 8,
+        "fn": 11,
+        "f1": 0.6984
+      }
+    },
+    "detail": [
+      {
+        "video_id": "v000001",
+        "n_gt": 6,
+        "n_pred": 3,
+        "tp": 2,
+        "fp": 1,
+        "fn": 4
+      },
+      {
+        "video_id": "v000010",
+        "n_gt": 3,
+        "n_pred": 6,
+        "tp": 2,
+        "fp": 4,
+        "fn": 1
+      },
+      {
+        "video_id": "v000019",
+        "n_gt": 6,
+        "n_pred": 5,
+        "tp": 3,
+        "fp": 2,
+        "fn": 3
+      },
+      {
+        "video_id": "v000028",
+        "n_gt": 2,
+        "n_pred": 4,
+        "tp": 1,
+        "fp": 3,
+        "fn": 1
+      },
+      {
+        "video_id": "v000037",
+        "n_gt": 4,
+        "n_pred": 4,
+        "tp": 2,
+        "fp": 2,
+        "fn": 2
+      },
+      {
+        "video_id": "v000038",
+        "n_gt": 6,
+        "n_pred": 8,
+        "tp": 4,
+        "fp": 4,
+        "fn": 2
+      },
+      {
+        "video_id": "v000047",
+        "n_gt": 3,
+        "n_pred": 4,
+        "tp": 2,
+        "fp": 2,
+        "fn": 1
+      },
+      {
+        "video_id": "v000057",
+        "n_gt": 7,
+        "n_pred": 7,
+        "tp": 4,
+        "fp": 3,
+        "fn": 3
+      },
+      {
+        "video_id": "v000066",
+        "n_gt": 7,
+        "n_pred": 6,
+        "tp": 5,
+        "fp": 1,
+        "fn": 2
+      },
+      {
+        "video_id": "v000075",
+        "n_gt": 4,
+        "n_pred": 3,
+        "tp": 3,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "video_id": "v000085",
+        "n_gt": 6,
+        "n_pred": 8,
+        "tp": 3,
+        "fp": 5,
+        "fn": 3
+      },
+      {
+        "video_id": "v000094",
+        "n_gt": 5,
+        "n_pred": 4,
+        "tp": 3,
+        "fp": 1,
+        "fn": 2
+      },
+      {
+        "video_id": "v000095",
+        "n_gt": 15,
+        "n_pred": 13,
+        "tp": 11,
+        "fp": 2,
+        "fn": 4
+      },
+      {
+        "video_id": "v000106",
+        "n_gt": 11,
+        "n_pred": 8,
+        "tp": 7,
+        "fp": 1,
+        "fn": 4
+      },
+      {
+        "video_id": "v000117",
+        "n_gt": 7,
+        "n_pred": 9,
+        "tp": 4,
+        "fp": 5,
+        "fn": 3
+      }
+    ],
+    "precision_score_75": 44.47
+  },
+  "NMS half=2 win=7 pick=kink trim": {
+    "tp": 53,
+    "fp": 35,
+    "fn": 39,
+    "precision": 0.6023,
+    "recall": 0.5761,
+    "f1": 0.5889,
+    "per_angle": {
+      "0度": {
+        "tp": 10,
+        "fp": 12,
+        "fn": 11,
+        "f1": 0.4651
+      },
+      "45度": {
+        "tp": 21,
+        "fp": 15,
+        "fn": 17,
+        "f1": 0.5676
+      },
+      "90度": {
+        "tp": 22,
+        "fp": 8,
+        "fn": 11,
+        "f1": 0.6984
+      }
+    },
+    "detail": [
+      {
+        "video_id": "v000001",
+        "n_gt": 6,
+        "n_pred": 3,
+        "tp": 2,
+        "fp": 1,
+        "fn": 4
+      },
+      {
+        "video_id": "v000010",
+        "n_gt": 3,
+        "n_pred": 6,
+        "tp": 2,
+        "fp": 4,
+        "fn": 1
+      },
+      {
+        "video_id": "v000019",
+        "n_gt": 6,
+        "n_pred": 5,
+        "tp": 3,
+        "fp": 2,
+        "fn": 3
+      },
+      {
+        "video_id": "v000028",
+        "n_gt": 2,
+        "n_pred": 4,
+        "tp": 1,
+        "fp": 3,
+        "fn": 1
+      },
+      {
+        "video_id": "v000037",
+        "n_gt": 4,
+        "n_pred": 4,
+        "tp": 2,
+        "fp": 2,
+        "fn": 2
+      },
+      {
+        "video_id": "v000038",
+        "n_gt": 6,
+        "n_pred": 7,
+        "tp": 3,
+        "fp": 4,
+        "fn": 3
+      },
+      {
+        "video_id": "v000047",
+        "n_gt": 3,
+        "n_pred": 3,
+        "tp": 1,
+        "fp": 2,
+        "fn": 2
+      },
+      {
+        "video_id": "v000057",
+        "n_gt": 7,
+        "n_pred": 7,
+        "tp": 4,
+        "fp": 3,
+        "fn": 3
+      },
+      {
+        "video_id": "v000066",
+        "n_gt": 7,
+        "n_pred": 6,
+        "tp": 5,
+        "fp": 1,
+        "fn": 2
+      },
+      {
+        "video_id": "v000075",
+        "n_gt": 4,
+        "n_pred": 2,
+        "tp": 1,
+        "fp": 1,
+        "fn": 3
+      },
+      {
+        "video_id": "v000085",
+        "n_gt": 6,
+        "n_pred": 7,
+        "tp": 4,
+        "fp": 3,
+        "fn": 2
+      },
+      {
+        "video_id": "v000094",
+        "n_gt": 5,
+        "n_pred": 4,
+        "tp": 3,
+        "fp": 1,
+        "fn": 2
+      },
+      {
+        "video_id": "v000095",
+        "n_gt": 15,
+        "n_pred": 13,
+        "tp": 11,
+        "fp": 2,
+        "fn": 4
+      },
+      {
+        "video_id": "v000106",
+        "n_gt": 11,
+        "n_pred": 8,
+        "tp": 7,
+        "fp": 1,
+        "fn": 4
+      },
+      {
+        "video_id": "v000117",
+        "n_gt": 7,
+        "n_pred": 9,
+        "tp": 4,
+        "fp": 5,
+        "fn": 3
+      }
+    ],
+    "precision_score_75": 43.28
+  },
+  "NMS half=2 win=7 pick=fall trim": {
+    "tp": 53,
+    "fp": 37,
+    "fn": 39,
+    "precision": 0.5889,
+    "recall": 0.5761,
+    "f1": 0.5824,
+    "per_angle": {
+      "0度": {
+        "tp": 9,
+        "fp": 13,
+        "fn": 12,
+        "f1": 0.4186
+      },
+      "45度": {
+        "tp": 22,
+        "fp": 16,
+        "fn": 16,
+        "f1": 0.5789
+      },
+      "90度": {
+        "tp": 22,
+        "fp": 8,
+        "fn": 11,
+        "f1": 0.6984
+      }
+    },
+    "detail": [
+      {
+        "video_id": "v000001",
+        "n_gt": 6,
+        "n_pred": 3,
+        "tp": 2,
+        "fp": 1,
+        "fn": 4
+      },
+      {
+        "video_id": "v000010",
+        "n_gt": 3,
+        "n_pred": 6,
+        "tp": 2,
+        "fp": 4,
+        "fn": 1
+      },
+      {
+        "video_id": "v000019",
+        "n_gt": 6,
+        "n_pred": 5,
+        "tp": 3,
+        "fp": 2,
+        "fn": 3
+      },
+      {
+        "video_id": "v000028",
+        "n_gt": 2,
+        "n_pred": 4,
+        "tp": 0,
+        "fp": 4,
+        "fn": 2
+      },
+      {
+        "video_id": "v000037",
+        "n_gt": 4,
+        "n_pred": 4,
+        "tp": 2,
+        "fp": 2,
+        "fn": 2
+      },
+      {
+        "video_id": "v000038",
+        "n_gt": 6,
+        "n_pred": 7,
+        "tp": 3,
+        "fp": 4,
+        "fn": 3
+      },
+      {
+        "video_id": "v000047",
+        "n_gt": 3,
+        "n_pred": 3,
+        "tp": 1,
+        "fp": 2,
+        "fn": 2
+      },
+      {
+        "video_id": "v000057",
+        "n_gt": 7,
+        "n_pred": 7,
+        "tp": 4,
+        "fp": 3,
+        "fn": 3
+      },
+      {
+        "video_id": "v000066",
+        "n_gt": 7,
+        "n_pred": 6,
+        "tp": 5,
+        "fp": 1,
+        "fn": 2
+      },
+      {
+        "video_id": "v000075",
+        "n_gt": 4,
+        "n_pred": 3,
+        "tp": 3,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "video_id": "v000085",
+        "n_gt": 6,
+        "n_pred": 8,
+        "tp": 3,
+        "fp": 5,
+        "fn": 3
+      },
+      {
+        "video_id": "v000094",
+        "n_gt": 5,
+        "n_pred": 4,
+        "tp": 3,
+        "fp": 1,
+        "fn": 2
+      },
+      {
+        "video_id": "v000095",
+        "n_gt": 15,
+        "n_pred": 13,
+        "tp": 11,
+        "fp": 2,
+        "fn": 4
+      },
+      {
+        "video_id": "v000106",
+        "n_gt": 11,
+        "n_pred": 8,
+        "tp": 7,
+        "fp": 1,
+        "fn": 4
+      },
+      {
+        "video_id": "v000117",
+        "n_gt": 7,
+        "n_pred": 9,
+        "tp": 4,
+        "fp": 5,
+        "fn": 3
+      }
+    ],
+    "precision_score_75": 42.4
+  },
+  "NMS half=2 win=10 pick=kink trim": {
+    "tp": 45,
+    "fp": 28,
+    "fn": 47,
+    "precision": 0.6164,
+    "recall": 0.4891,
+    "f1": 0.5455,
+    "per_angle": {
+      "0度": {
+        "tp": 9,
+        "fp": 11,
+        "fn": 12,
+        "f1": 0.439
+      },
+      "45度": {
+        "tp": 18,
+        "fp": 11,
+        "fn": 20,
+        "f1": 0.5373
+      },
+      "90度": {
+        "tp": 18,
+        "fp": 6,
+        "fn": 15,
+        "f1": 0.6316
+      }
+    },
+    "detail": [
+      {
+        "video_id": "v000001",
+        "n_gt": 6,
+        "n_pred": 3,
+        "tp": 2,
+        "fp": 1,
+        "fn": 4
+      },
+      {
+        "video_id": "v000010",
+        "n_gt": 3,
+        "n_pred": 6,
+        "tp": 2,
+        "fp": 4,
+        "fn": 1
+      },
+      {
+        "video_id": "v000019",
+        "n_gt": 6,
+        "n_pred": 5,
+        "tp": 3,
+        "fp": 2,
+        "fn": 3
+      },
+      {
+        "video_id": "v000028",
+        "n_gt": 2,
+        "n_pred": 3,
+        "tp": 1,
+        "fp": 2,
+        "fn": 1
+      },
+      {
+        "video_id": "v000037",
+        "n_gt": 4,
+        "n_pred": 3,
+        "tp": 1,
+        "fp": 2,
+        "fn": 3
+      },
+      {
+        "video_id": "v000038",
+        "n_gt": 6,
+        "n_pred": 7,
+        "tp": 3,
+        "fp": 4,
+        "fn": 3
+      },
+      {
+        "video_id": "v000047",
+        "n_gt": 3,
+        "n_pred": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 2
+      },
+      {
+        "video_id": "v000057",
+        "n_gt": 7,
+        "n_pred": 5,
+        "tp": 3,
+        "fp": 2,
+        "fn": 4
+      },
+      {
+        "video_id": "v000066",
+        "n_gt": 7,
+        "n_pred": 4,
+        "tp": 3,
+        "fp": 1,
+        "fn": 4
+      },
+      {
+        "video_id": "v000075",
+        "n_gt": 4,
+        "n_pred": 2,
+        "tp": 1,
+        "fp": 1,
+        "fn": 3
+      },
+      {
+        "video_id": "v000085",
+        "n_gt": 6,
+        "n_pred": 6,
+        "tp": 4,
+        "fp": 2,
+        "fn": 2
+      },
+      {
+        "video_id": "v000094",
+        "n_gt": 5,
+        "n_pred": 4,
+        "tp": 3,
+        "fp": 1,
+        "fn": 2
+      },
+      {
+        "video_id": "v000095",
+        "n_gt": 15,
+        "n_pred": 9,
+        "tp": 8,
+        "fp": 1,
+        "fn": 7
+      },
+      {
+        "video_id": "v000106",
+        "n_gt": 11,
+        "n_pred": 7,
+        "tp": 6,
+        "fp": 1,
+        "fn": 5
+      },
+      {
+        "video_id": "v000117",
+        "n_gt": 7,
+        "n_pred": 8,
+        "tp": 4,
+        "fp": 4,
+        "fn": 3
+      }
+    ],
+    "precision_score_75": 40.2
+  },
+  "NMS half=2 win=10 pick=fall trim": {
+    "tp": 38,
+    "fp": 35,
+    "fn": 54,
+    "precision": 0.5205,
+    "recall": 0.413,
+    "f1": 0.4606,
+    "per_angle": {
+      "0度": {
+        "tp": 7,
+        "fp": 13,
+        "fn": 14,
+        "f1": 0.3415
+      },
+      "45度": {
+        "tp": 15,
+        "fp": 14,
+        "fn": 23,
+        "f1": 0.4478
+      },
+      "90度": {
+        "tp": 16,
+        "fp": 8,
+        "fn": 17,
+        "f1": 0.5614
+      }
+    },
+    "detail": [
+      {
+        "video_id": "v000001",
+        "n_gt": 6,
+        "n_pred": 3,
+        "tp": 2,
+        "fp": 1,
+        "fn": 4
+      },
+      {
+        "video_id": "v000010",
+        "n_gt": 3,
+        "n_pred": 6,
+        "tp": 2,
+        "fp": 4,
+        "fn": 1
+      },
+      {
+        "video_id": "v000019",
+        "n_gt": 6,
+        "n_pred": 5,
+        "tp": 2,
+        "fp": 3,
+        "fn": 4
+      },
+      {
+        "video_id": "v000028",
+        "n_gt": 2,
+        "n_pred": 3,
+        "tp": 0,
+        "fp": 3,
+        "fn": 2
+      },
+      {
+        "video_id": "v000037",
+        "n_gt": 4,
+        "n_pred": 3,
+        "tp": 1,
+        "fp": 2,
+        "fn": 3
+      },
+      {
+        "video_id": "v000038",
+        "n_gt": 6,
+        "n_pred": 7,
+        "tp": 3,
+        "fp": 4,
+        "fn": 3
+      },
+      {
+        "video_id": "v000047",
+        "n_gt": 3,
+        "n_pred": 1,
+        "tp": 0,
+        "fp": 1,
+        "fn": 3
+      },
+      {
+        "video_id": "v000057",
+        "n_gt": 7,
+        "n_pred": 5,
+        "tp": 2,
+        "fp": 3,
+        "fn": 5
+      },
+      {
+        "video_id": "v000066",
+        "n_gt": 7,
+        "n_pred": 4,
+        "tp": 3,
+        "fp": 1,
+        "fn": 4
+      },
+      {
+        "video_id": "v000075",
+        "n_gt": 4,
+        "n_pred": 2,
+        "tp": 2,
+        "fp": 0,
+        "fn": 2
+      },
+      {
+        "video_id": "v000085",
+        "n_gt": 6,
+        "n_pred": 6,
+        "tp": 2,
+        "fp": 4,
+        "fn": 4
+      },
+      {
+        "video_id": "v000094",
+        "n_gt": 5,
+        "n_pred": 4,
+        "tp": 3,
+        "fp": 1,
+        "fn": 2
+      },
+      {
+        "video_id": "v000095",
+        "n_gt": 15,
+        "n_pred": 9,
+        "tp": 7,
+        "fp": 2,
+        "fn": 8
+      },
+      {
+        "video_id": "v000106",
+        "n_gt": 11,
+        "n_pred": 7,
+        "tp": 6,
+        "fp": 1,
+        "fn": 5
+      },
+      {
+        "video_id": "v000117",
+        "n_gt": 7,
+        "n_pred": 8,
+        "tp": 3,
+        "fp": 5,
+        "fn": 4
+      }
+    ],
+    "precision_score_75": 33.77
+  },
+  "NMS half=2 win=14 pick=kink trim": {
+    "tp": 24,
+    "fp": 15,
+    "fn": 68,
+    "precision": 0.6154,
+    "recall": 0.2609,
+    "f1": 0.3664,
+    "per_angle": {
+      "0度": {
+        "tp": 8,
+        "fp": 8,
+        "fn": 13,
+        "f1": 0.4324
+      },
+      "45度": {
+        "tp": 7,
+        "fp": 6,
+        "fn": 31,
+        "f1": 0.2745
+      },
+      "90度": {
+        "tp": 9,
+        "fp": 1,
+        "fn": 24,
+        "f1": 0.4186
+      }
+    },
+    "detail": [
+      {
+        "video_id": "v000001",
+        "n_gt": 6,
+        "n_pred": 3,
+        "tp": 2,
+        "fp": 1,
+        "fn": 4
+      },
+      {
+        "video_id": "v000010",
+        "n_gt": 3,
+        "n_pred": 4,
+        "tp": 1,
+        "fp": 3,
+        "fn": 2
+      },
+      {
+        "video_id": "v000019",
+        "n_gt": 6,
+        "n_pred": 5,
+        "tp": 3,
+        "fp": 2,
+        "fn": 3
+      },
+      {
+        "video_id": "v000028",
+        "n_gt": 2,
+        "n_pred": 2,
+        "tp": 1,
+        "fp": 1,
+        "fn": 1
+      },
+      {
+        "video_id": "v000037",
+        "n_gt": 4,
+        "n_pred": 2,
+        "tp": 1,
+        "fp": 1,
+        "fn": 3
+      },
+      {
+        "video_id": "v000038",
+        "n_gt": 6,
+        "n_pred": 6,
+        "tp": 3,
+        "fp": 3,
+        "fn": 3
+      },
+      {
+        "video_id": "v000047",
+        "n_gt": 3,
+        "n_pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "video_id": "v000057",
+        "n_gt": 7,
+        "n_pred": 1,
+        "tp": 0,
+        "fp": 1,
+        "fn": 7
+      },
+      {
+        "video_id": "v000066",
+        "n_gt": 7,
+        "n_pred": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 6
+      },
+      {
+        "video_id": "v000075",
+        "n_gt": 4,
+        "n_pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 4
+      },
+      {
+        "video_id": "v000085",
+        "n_gt": 6,
+        "n_pred": 4,
+        "tp": 2,
+        "fp": 2,
+        "fn": 4
+      },
+      {
+        "video_id": "v000094",
+        "n_gt": 5,
+        "n_pred": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 4
+      },
+      {
+        "video_id": "v000095",
+        "n_gt": 15,
+        "n_pred": 6,
+        "tp": 5,
+        "fp": 1,
+        "fn": 10
+      },
+      {
+        "video_id": "v000106",
+        "n_gt": 11,
+        "n_pred": 4,
+        "tp": 4,
+        "fp": 0,
+        "fn": 7
+      },
+      {
+        "video_id": "v000117",
+        "n_gt": 7,
+        "n_pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 7
+      }
+    ],
+    "precision_score_75": 28.14
+  },
+  "NMS half=2 win=14 pick=fall trim": {
+    "tp": 18,
+    "fp": 21,
+    "fn": 74,
+    "precision": 0.4615,
+    "recall": 0.1957,
+    "f1": 0.2748,
+    "per_angle": {
+      "0度": {
+        "tp": 6,
+        "fp": 10,
+        "fn": 15,
+        "f1": 0.3243
+      },
+      "45度": {
+        "tp": 3,
+        "fp": 10,
+        "fn": 35,
+        "f1": 0.1176
+      },
+      "90度": {
+        "tp": 9,
+        "fp": 1,
+        "fn": 24,
+        "f1": 0.4186
+      }
+    },
+    "detail": [
+      {
+        "video_id": "v000001",
+        "n_gt": 6,
+        "n_pred": 3,
+        "tp": 2,
+        "fp": 1,
+        "fn": 4
+      },
+      {
+        "video_id": "v000010",
+        "n_gt": 3,
+        "n_pred": 4,
+        "tp": 1,
+        "fp": 3,
+        "fn": 2
+      },
+      {
+        "video_id": "v000019",
+        "n_gt": 6,
+        "n_pred": 5,
+        "tp": 2,
+        "fp": 3,
+        "fn": 4
+      },
+      {
+        "video_id": "v000028",
+        "n_gt": 2,
+        "n_pred": 2,
+        "tp": 0,
+        "fp": 2,
+        "fn": 2
+      },
+      {
+        "video_id": "v000037",
+        "n_gt": 4,
+        "n_pred": 2,
+        "tp": 1,
+        "fp": 1,
+        "fn": 3
+      },
+      {
+        "video_id": "v000038",
+        "n_gt": 6,
+        "n_pred": 6,
+        "tp": 2,
+        "fp": 4,
+        "fn": 4
+      },
+      {
+        "video_id": "v000047",
+        "n_gt": 3,
+        "n_pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "video_id": "v000057",
+        "n_gt": 7,
+        "n_pred": 1,
+        "tp": 0,
+        "fp": 1,
+        "fn": 7
+      },
+      {
+        "video_id": "v000066",
+        "n_gt": 7,
+        "n_pred": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 6
+      },
+      {
+        "video_id": "v000075",
+        "n_gt": 4,
+        "n_pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 4
+      },
+      {
+        "video_id": "v000085",
+        "n_gt": 6,
+        "n_pred": 4,
+        "tp": 0,
+        "fp": 4,
+        "fn": 6
+      },
+      {
+        "video_id": "v000094",
+        "n_gt": 5,
+        "n_pred": 1,
+        "tp": 0,
+        "fp": 1,
+        "fn": 5
+      },
+      {
+        "video_id": "v000095",
+        "n_gt": 15,
+        "n_pred": 6,
+        "tp": 5,
+        "fp": 1,
+        "fn": 10
+      },
+      {
+        "video_id": "v000106",
+        "n_gt": 11,
+        "n_pred": 4,
+        "tp": 4,
+        "fp": 0,
+        "fn": 7
+      },
+      {
+        "video_id": "v000117",
+        "n_gt": 7,
+        "n_pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 7
+      }
+    ],
+    "precision_score_75": 21.51
+  },
+  "NMS half=3 win=5 pick=kink trim": {
+    "tp": 53,
+    "fp": 37,
+    "fn": 39,
+    "precision": 0.5889,
+    "recall": 0.5761,
+    "f1": 0.5824,
+    "per_angle": {
+      "0度": {
+        "tp": 10,
+        "fp": 12,
+        "fn": 11,
+        "f1": 0.4651
+      },
+      "45度": {
+        "tp": 21,
+        "fp": 17,
+        "fn": 17,
+        "f1": 0.5526
+      },
+      "90度": {
+        "tp": 22,
+        "fp": 8,
+        "fn": 11,
+        "f1": 0.6984
+      }
+    },
+    "detail": [
+      {
+        "video_id": "v000001",
+        "n_gt": 6,
+        "n_pred": 3,
+        "tp": 2,
+        "fp": 1,
+        "fn": 4
+      },
+      {
+        "video_id": "v000010",
+        "n_gt": 3,
+        "n_pred": 6,
+        "tp": 2,
+        "fp": 4,
+        "fn": 1
+      },
+      {
+        "video_id": "v000019",
+        "n_gt": 6,
+        "n_pred": 5,
+        "tp": 3,
+        "fp": 2,
+        "fn": 3
+      },
+      {
+        "video_id": "v000028",
+        "n_gt": 2,
+        "n_pred": 4,
+        "tp": 1,
+        "fp": 3,
+        "fn": 1
+      },
+      {
+        "video_id": "v000037",
+        "n_gt": 4,
+        "n_pred": 4,
+        "tp": 2,
+        "fp": 2,
+        "fn": 2
+      },
+      {
+        "video_id": "v000038",
+        "n_gt": 6,
+        "n_pred": 8,
+        "tp": 4,
+        "fp": 4,
+        "fn": 2
+      },
+      {
+        "video_id": "v000047",
+        "n_gt": 3,
+        "n_pred": 3,
+        "tp": 1,
+        "fp": 2,
+        "fn": 2
+      },
+      {
+        "video_id": "v000057",
+        "n_gt": 7,
+        "n_pred": 7,
+        "tp": 4,
+        "fp": 3,
+        "fn": 3
+      },
+      {
+        "video_id": "v000066",
+        "n_gt": 7,
+        "n_pred": 6,
+        "tp": 5,
+        "fp": 1,
+        "fn": 2
+      },
+      {
+        "video_id": "v000075",
+        "n_gt": 4,
+        "n_pred": 3,
+        "tp": 1,
+        "fp": 2,
+        "fn": 3
+      },
+      {
+        "video_id": "v000085",
+        "n_gt": 6,
+        "n_pred": 7,
+        "tp": 3,
+        "fp": 4,
+        "fn": 3
+      },
+      {
+        "video_id": "v000094",
+        "n_gt": 5,
+        "n_pred": 4,
+        "tp": 3,
+        "fp": 1,
+        "fn": 2
+      },
+      {
+        "video_id": "v000095",
+        "n_gt": 15,
+        "n_pred": 13,
+        "tp": 11,
+        "fp": 2,
+        "fn": 4
+      },
+      {
+        "video_id": "v000106",
+        "n_gt": 11,
+        "n_pred": 8,
+        "tp": 7,
+        "fp": 1,
+        "fn": 4
+      },
+      {
+        "video_id": "v000117",
+        "n_gt": 7,
+        "n_pred": 9,
+        "tp": 4,
+        "fp": 5,
+        "fn": 3
+      }
+    ],
+    "precision_score_75": 42.9
+  },
+  "NMS half=3 win=5 pick=fall trim": {
+    "tp": 56,
+    "fp": 36,
+    "fn": 36,
+    "precision": 0.6087,
+    "recall": 0.6087,
+    "f1": 0.6087,
+    "per_angle": {
+      "0度": {
+        "tp": 10,
+        "fp": 12,
+        "fn": 11,
+        "f1": 0.4651
+      },
+      "45度": {
+        "tp": 24,
+        "fp": 16,
+        "fn": 14,
+        "f1": 0.6154
+      },
+      "90度": {
+        "tp": 22,
+        "fp": 8,
+        "fn": 11,
+        "f1": 0.6984
+      }
+    },
+    "detail": [
+      {
+        "video_id": "v000001",
+        "n_gt": 6,
+        "n_pred": 3,
+        "tp": 2,
+        "fp": 1,
+        "fn": 4
+      },
+      {
+        "video_id": "v000010",
+        "n_gt": 3,
+        "n_pred": 6,
+        "tp": 2,
+        "fp": 4,
+        "fn": 1
+      },
+      {
+        "video_id": "v000019",
+        "n_gt": 6,
+        "n_pred": 5,
+        "tp": 3,
+        "fp": 2,
+        "fn": 3
+      },
+      {
+        "video_id": "v000028",
+        "n_gt": 2,
+        "n_pred": 4,
+        "tp": 1,
+        "fp": 3,
+        "fn": 1
+      },
+      {
+        "video_id": "v000037",
+        "n_gt": 4,
+        "n_pred": 4,
+        "tp": 2,
+        "fp": 2,
+        "fn": 2
+      },
+      {
+        "video_id": "v000038",
+        "n_gt": 6,
+        "n_pred": 8,
+        "tp": 4,
+        "fp": 4,
+        "fn": 2
+      },
+      {
+        "video_id": "v000047",
+        "n_gt": 3,
+        "n_pred": 4,
+        "tp": 2,
+        "fp": 2,
+        "fn": 1
+      },
+      {
+        "video_id": "v000057",
+        "n_gt": 7,
+        "n_pred": 7,
+        "tp": 4,
+        "fp": 3,
+        "fn": 3
+      },
+      {
+        "video_id": "v000066",
+        "n_gt": 7,
+        "n_pred": 6,
+        "tp": 5,
+        "fp": 1,
+        "fn": 2
+      },
+      {
+        "video_id": "v000075",
+        "n_gt": 4,
+        "n_pred": 3,
+        "tp": 3,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "video_id": "v000085",
+        "n_gt": 6,
+        "n_pred": 8,
+        "tp": 3,
+        "fp": 5,
+        "fn": 3
+      },
+      {
+        "video_id": "v000094",
+        "n_gt": 5,
+        "n_pred": 4,
+        "tp": 3,
+        "fp": 1,
+        "fn": 2
+      },
+      {
+        "video_id": "v000095",
+        "n_gt": 15,
+        "n_pred": 13,
+        "tp": 11,
+        "fp": 2,
+        "fn": 4
+      },
+      {
+        "video_id": "v000106",
+        "n_gt": 11,
+        "n_pred": 8,
+        "tp": 7,
+        "fp": 1,
+        "fn": 4
+      },
+      {
+        "video_id": "v000117",
+        "n_gt": 7,
+        "n_pred": 9,
+        "tp": 4,
+        "fp": 5,
+        "fn": 3
+      }
+    ],
+    "precision_score_75": 44.47
+  },
+  "NMS half=3 win=7 pick=kink trim": {
+    "tp": 53,
+    "fp": 35,
+    "fn": 39,
+    "precision": 0.6023,
+    "recall": 0.5761,
+    "f1": 0.5889,
+    "per_angle": {
+      "0度": {
+        "tp": 10,
+        "fp": 12,
+        "fn": 11,
+        "f1": 0.4651
+      },
+      "45度": {
+        "tp": 21,
+        "fp": 15,
+        "fn": 17,
+        "f1": 0.5676
+      },
+      "90度": {
+        "tp": 22,
+        "fp": 8,
+        "fn": 11,
+        "f1": 0.6984
+      }
+    },
+    "detail": [
+      {
+        "video_id": "v000001",
+        "n_gt": 6,
+        "n_pred": 3,
+        "tp": 2,
+        "fp": 1,
+        "fn": 4
+      },
+      {
+        "video_id": "v000010",
+        "n_gt": 3,
+        "n_pred": 6,
+        "tp": 2,
+        "fp": 4,
+        "fn": 1
+      },
+      {
+        "video_id": "v000019",
+        "n_gt": 6,
+        "n_pred": 5,
+        "tp": 3,
+        "fp": 2,
+        "fn": 3
+      },
+      {
+        "video_id": "v000028",
+        "n_gt": 2,
+        "n_pred": 4,
+        "tp": 1,
+        "fp": 3,
+        "fn": 1
+      },
+      {
+        "video_id": "v000037",
+        "n_gt": 4,
+        "n_pred": 4,
+        "tp": 2,
+        "fp": 2,
+        "fn": 2
+      },
+      {
+        "video_id": "v000038",
+        "n_gt": 6,
+        "n_pred": 7,
+        "tp": 4,
+        "fp": 3,
+        "fn": 2
+      },
+      {
+        "video_id": "v000047",
+        "n_gt": 3,
+        "n_pred": 3,
+        "tp": 1,
+        "fp": 2,
+        "fn": 2
+      },
+      {
+        "video_id": "v000057",
+        "n_gt": 7,
+        "n_pred": 7,
+        "tp": 4,
+        "fp": 3,
+        "fn": 3
+      },
+      {
+        "video_id": "v000066",
+        "n_gt": 7,
+        "n_pred": 6,
+        "tp": 5,
+        "fp": 1,
+        "fn": 2
+      },
+      {
+        "video_id": "v000075",
+        "n_gt": 4,
+        "n_pred": 2,
+        "tp": 1,
+        "fp": 1,
+        "fn": 3
+      },
+      {
+        "video_id": "v000085",
+        "n_gt": 6,
+        "n_pred": 7,
+        "tp": 3,
+        "fp": 4,
+        "fn": 3
+      },
+      {
+        "video_id": "v000094",
+        "n_gt": 5,
+        "n_pred": 4,
+        "tp": 3,
+        "fp": 1,
+        "fn": 2
+      },
+      {
+        "video_id": "v000095",
+        "n_gt": 15,
+        "n_pred": 13,
+        "tp": 11,
+        "fp": 2,
+        "fn": 4
+      },
+      {
+        "video_id": "v000106",
+        "n_gt": 11,
+        "n_pred": 8,
+        "tp": 7,
+        "fp": 1,
+        "fn": 4
+      },
+      {
+        "video_id": "v000117",
+        "n_gt": 7,
+        "n_pred": 9,
+        "tp": 4,
+        "fp": 5,
+        "fn": 3
+      }
+    ],
+    "precision_score_75": 43.28
+  },
+  "NMS half=3 win=7 pick=fall trim": {
+    "tp": 53,
+    "fp": 37,
+    "fn": 39,
+    "precision": 0.5889,
+    "recall": 0.5761,
+    "f1": 0.5824,
+    "per_angle": {
+      "0度": {
+        "tp": 9,
+        "fp": 13,
+        "fn": 12,
+        "f1": 0.4186
+      },
+      "45度": {
+        "tp": 22,
+        "fp": 16,
+        "fn": 16,
+        "f1": 0.5789
+      },
+      "90度": {
+        "tp": 22,
+        "fp": 8,
+        "fn": 11,
+        "f1": 0.6984
+      }
+    },
+    "detail": [
+      {
+        "video_id": "v000001",
+        "n_gt": 6,
+        "n_pred": 3,
+        "tp": 2,
+        "fp": 1,
+        "fn": 4
+      },
+      {
+        "video_id": "v000010",
+        "n_gt": 3,
+        "n_pred": 6,
+        "tp": 2,
+        "fp": 4,
+        "fn": 1
+      },
+      {
+        "video_id": "v000019",
+        "n_gt": 6,
+        "n_pred": 5,
+        "tp": 3,
+        "fp": 2,
+        "fn": 3
+      },
+      {
+        "video_id": "v000028",
+        "n_gt": 2,
+        "n_pred": 4,
+        "tp": 0,
+        "fp": 4,
+        "fn": 2
+      },
+      {
+        "video_id": "v000037",
+        "n_gt": 4,
+        "n_pred": 4,
+        "tp": 2,
+        "fp": 2,
+        "fn": 2
+      },
+      {
+        "video_id": "v000038",
+        "n_gt": 6,
+        "n_pred": 7,
+        "tp": 3,
+        "fp": 4,
+        "fn": 3
+      },
+      {
+        "video_id": "v000047",
+        "n_gt": 3,
+        "n_pred": 3,
+        "tp": 1,
+        "fp": 2,
+        "fn": 2
+      },
+      {
+        "video_id": "v000057",
+        "n_gt": 7,
+        "n_pred": 7,
+        "tp": 4,
+        "fp": 3,
+        "fn": 3
+      },
+      {
+        "video_id": "v000066",
+        "n_gt": 7,
+        "n_pred": 6,
+        "tp": 5,
+        "fp": 1,
+        "fn": 2
+      },
+      {
+        "video_id": "v000075",
+        "n_gt": 4,
+        "n_pred": 3,
+        "tp": 3,
+        "fp": 0,
+        "fn": 1
+      },
+      {
+        "video_id": "v000085",
+        "n_gt": 6,
+        "n_pred": 8,
+        "tp": 3,
+        "fp": 5,
+        "fn": 3
+      },
+      {
+        "video_id": "v000094",
+        "n_gt": 5,
+        "n_pred": 4,
+        "tp": 3,
+        "fp": 1,
+        "fn": 2
+      },
+      {
+        "video_id": "v000095",
+        "n_gt": 15,
+        "n_pred": 13,
+        "tp": 11,
+        "fp": 2,
+        "fn": 4
+      },
+      {
+        "video_id": "v000106",
+        "n_gt": 11,
+        "n_pred": 8,
+        "tp": 7,
+        "fp": 1,
+        "fn": 4
+      },
+      {
+        "video_id": "v000117",
+        "n_gt": 7,
+        "n_pred": 9,
+        "tp": 4,
+        "fp": 5,
+        "fn": 3
+      }
+    ],
+    "precision_score_75": 42.4
+  },
+  "NMS half=3 win=10 pick=kink trim": {
+    "tp": 41,
+    "fp": 32,
+    "fn": 51,
+    "precision": 0.5616,
+    "recall": 0.4457,
+    "f1": 0.497,
+    "per_angle": {
+      "0度": {
+        "tp": 7,
+        "fp": 13,
+        "fn": 14,
+        "f1": 0.3415
+      },
+      "45度": {
+        "tp": 17,
+        "fp": 12,
+        "fn": 21,
+        "f1": 0.5075
+      },
+      "90度": {
+        "tp": 17,
+        "fp": 7,
+        "fn": 16,
+        "f1": 0.5965
+      }
+    },
+    "detail": [
+      {
+        "video_id": "v000001",
+        "n_gt": 6,
+        "n_pred": 3,
+        "tp": 2,
+        "fp": 1,
+        "fn": 4
+      },
+      {
+        "video_id": "v000010",
+        "n_gt": 3,
+        "n_pred": 6,
+        "tp": 2,
+        "fp": 4,
+        "fn": 1
+      },
+      {
+        "video_id": "v000019",
+        "n_gt": 6,
+        "n_pred": 5,
+        "tp": 2,
+        "fp": 3,
+        "fn": 4
+      },
+      {
+        "video_id": "v000028",
+        "n_gt": 2,
+        "n_pred": 3,
+        "tp": 0,
+        "fp": 3,
+        "fn": 2
+      },
+      {
+        "video_id": "v000037",
+        "n_gt": 4,
+        "n_pred": 3,
+        "tp": 1,
+        "fp": 2,
+        "fn": 3
+      },
+      {
+        "video_id": "v000038",
+        "n_gt": 6,
+        "n_pred": 7,
+        "tp": 4,
+        "fp": 3,
+        "fn": 2
+      },
+      {
+        "video_id": "v000047",
+        "n_gt": 3,
+        "n_pred": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 2
+      },
+      {
+        "video_id": "v000057",
+        "n_gt": 7,
+        "n_pred": 5,
+        "tp": 2,
+        "fp": 3,
+        "fn": 5
+      },
+      {
+        "video_id": "v000066",
+        "n_gt": 7,
+        "n_pred": 4,
+        "tp": 3,
+        "fp": 1,
+        "fn": 4
+      },
+      {
+        "video_id": "v000075",
+        "n_gt": 4,
+        "n_pred": 2,
+        "tp": 1,
+        "fp": 1,
+        "fn": 3
+      },
+      {
+        "video_id": "v000085",
+        "n_gt": 6,
+        "n_pred": 6,
+        "tp": 3,
+        "fp": 3,
+        "fn": 3
+      },
+      {
+        "video_id": "v000094",
+        "n_gt": 5,
+        "n_pred": 4,
+        "tp": 3,
+        "fp": 1,
+        "fn": 2
+      },
+      {
+        "video_id": "v000095",
+        "n_gt": 15,
+        "n_pred": 9,
+        "tp": 8,
+        "fp": 1,
+        "fn": 7
+      },
+      {
+        "video_id": "v000106",
+        "n_gt": 11,
+        "n_pred": 7,
+        "tp": 6,
+        "fp": 1,
+        "fn": 5
+      },
+      {
+        "video_id": "v000117",
+        "n_gt": 7,
+        "n_pred": 8,
+        "tp": 3,
+        "fp": 5,
+        "fn": 4
+      }
+    ],
+    "precision_score_75": 36.14
+  },
+  "NMS half=3 win=10 pick=fall trim": {
+    "tp": 38,
+    "fp": 35,
+    "fn": 54,
+    "precision": 0.5205,
+    "recall": 0.413,
+    "f1": 0.4606,
+    "per_angle": {
+      "0度": {
+        "tp": 7,
+        "fp": 13,
+        "fn": 14,
+        "f1": 0.3415
+      },
+      "45度": {
+        "tp": 15,
+        "fp": 14,
+        "fn": 23,
+        "f1": 0.4478
+      },
+      "90度": {
+        "tp": 16,
+        "fp": 8,
+        "fn": 17,
+        "f1": 0.5614
+      }
+    },
+    "detail": [
+      {
+        "video_id": "v000001",
+        "n_gt": 6,
+        "n_pred": 3,
+        "tp": 2,
+        "fp": 1,
+        "fn": 4
+      },
+      {
+        "video_id": "v000010",
+        "n_gt": 3,
+        "n_pred": 6,
+        "tp": 2,
+        "fp": 4,
+        "fn": 1
+      },
+      {
+        "video_id": "v000019",
+        "n_gt": 6,
+        "n_pred": 5,
+        "tp": 2,
+        "fp": 3,
+        "fn": 4
+      },
+      {
+        "video_id": "v000028",
+        "n_gt": 2,
+        "n_pred": 3,
+        "tp": 0,
+        "fp": 3,
+        "fn": 2
+      },
+      {
+        "video_id": "v000037",
+        "n_gt": 4,
+        "n_pred": 3,
+        "tp": 1,
+        "fp": 2,
+        "fn": 3
+      },
+      {
+        "video_id": "v000038",
+        "n_gt": 6,
+        "n_pred": 7,
+        "tp": 3,
+        "fp": 4,
+        "fn": 3
+      },
+      {
+        "video_id": "v000047",
+        "n_gt": 3,
+        "n_pred": 1,
+        "tp": 0,
+        "fp": 1,
+        "fn": 3
+      },
+      {
+        "video_id": "v000057",
+        "n_gt": 7,
+        "n_pred": 5,
+        "tp": 2,
+        "fp": 3,
+        "fn": 5
+      },
+      {
+        "video_id": "v000066",
+        "n_gt": 7,
+        "n_pred": 4,
+        "tp": 3,
+        "fp": 1,
+        "fn": 4
+      },
+      {
+        "video_id": "v000075",
+        "n_gt": 4,
+        "n_pred": 2,
+        "tp": 2,
+        "fp": 0,
+        "fn": 2
+      },
+      {
+        "video_id": "v000085",
+        "n_gt": 6,
+        "n_pred": 6,
+        "tp": 2,
+        "fp": 4,
+        "fn": 4
+      },
+      {
+        "video_id": "v000094",
+        "n_gt": 5,
+        "n_pred": 4,
+        "tp": 3,
+        "fp": 1,
+        "fn": 2
+      },
+      {
+        "video_id": "v000095",
+        "n_gt": 15,
+        "n_pred": 9,
+        "tp": 7,
+        "fp": 2,
+        "fn": 8
+      },
+      {
+        "video_id": "v000106",
+        "n_gt": 11,
+        "n_pred": 7,
+        "tp": 6,
+        "fp": 1,
+        "fn": 5
+      },
+      {
+        "video_id": "v000117",
+        "n_gt": 7,
+        "n_pred": 8,
+        "tp": 3,
+        "fp": 5,
+        "fn": 4
+      }
+    ],
+    "precision_score_75": 33.77
+  },
+  "NMS half=3 win=14 pick=kink trim": {
+    "tp": 24,
+    "fp": 15,
+    "fn": 68,
+    "precision": 0.6154,
+    "recall": 0.2609,
+    "f1": 0.3664,
+    "per_angle": {
+      "0度": {
+        "tp": 6,
+        "fp": 10,
+        "fn": 15,
+        "f1": 0.3243
+      },
+      "45度": {
+        "tp": 8,
+        "fp": 5,
+        "fn": 30,
+        "f1": 0.3137
+      },
+      "90度": {
+        "tp": 10,
+        "fp": 0,
+        "fn": 23,
+        "f1": 0.4651
+      }
+    },
+    "detail": [
+      {
+        "video_id": "v000001",
+        "n_gt": 6,
+        "n_pred": 3,
+        "tp": 2,
+        "fp": 1,
+        "fn": 4
+      },
+      {
+        "video_id": "v000010",
+        "n_gt": 3,
+        "n_pred": 4,
+        "tp": 1,
+        "fp": 3,
+        "fn": 2
+      },
+      {
+        "video_id": "v000019",
+        "n_gt": 6,
+        "n_pred": 5,
+        "tp": 2,
+        "fp": 3,
+        "fn": 4
+      },
+      {
+        "video_id": "v000028",
+        "n_gt": 2,
+        "n_pred": 2,
+        "tp": 0,
+        "fp": 2,
+        "fn": 2
+      },
+      {
+        "video_id": "v000037",
+        "n_gt": 4,
+        "n_pred": 2,
+        "tp": 1,
+        "fp": 1,
+        "fn": 3
+      },
+      {
+        "video_id": "v000038",
+        "n_gt": 6,
+        "n_pred": 6,
+        "tp": 4,
+        "fp": 2,
+        "fn": 2
+      },
+      {
+        "video_id": "v000047",
+        "n_gt": 3,
+        "n_pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "video_id": "v000057",
+        "n_gt": 7,
+        "n_pred": 1,
+        "tp": 0,
+        "fp": 1,
+        "fn": 7
+      },
+      {
+        "video_id": "v000066",
+        "n_gt": 7,
+        "n_pred": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 6
+      },
+      {
+        "video_id": "v000075",
+        "n_gt": 4,
+        "n_pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 4
+      },
+      {
+        "video_id": "v000085",
+        "n_gt": 6,
+        "n_pred": 4,
+        "tp": 2,
+        "fp": 2,
+        "fn": 4
+      },
+      {
+        "video_id": "v000094",
+        "n_gt": 5,
+        "n_pred": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 4
+      },
+      {
+        "video_id": "v000095",
+        "n_gt": 15,
+        "n_pred": 6,
+        "tp": 6,
+        "fp": 0,
+        "fn": 9
+      },
+      {
+        "video_id": "v000106",
+        "n_gt": 11,
+        "n_pred": 4,
+        "tp": 4,
+        "fp": 0,
+        "fn": 7
+      },
+      {
+        "video_id": "v000117",
+        "n_gt": 7,
+        "n_pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 7
+      }
+    ],
+    "precision_score_75": 27.58
+  },
+  "NMS half=3 win=14 pick=fall trim": {
+    "tp": 18,
+    "fp": 21,
+    "fn": 74,
+    "precision": 0.4615,
+    "recall": 0.1957,
+    "f1": 0.2748,
+    "per_angle": {
+      "0度": {
+        "tp": 6,
+        "fp": 10,
+        "fn": 15,
+        "f1": 0.3243
+      },
+      "45度": {
+        "tp": 3,
+        "fp": 10,
+        "fn": 35,
+        "f1": 0.1176
+      },
+      "90度": {
+        "tp": 9,
+        "fp": 1,
+        "fn": 24,
+        "f1": 0.4186
+      }
+    },
+    "detail": [
+      {
+        "video_id": "v000001",
+        "n_gt": 6,
+        "n_pred": 3,
+        "tp": 2,
+        "fp": 1,
+        "fn": 4
+      },
+      {
+        "video_id": "v000010",
+        "n_gt": 3,
+        "n_pred": 4,
+        "tp": 1,
+        "fp": 3,
+        "fn": 2
+      },
+      {
+        "video_id": "v000019",
+        "n_gt": 6,
+        "n_pred": 5,
+        "tp": 2,
+        "fp": 3,
+        "fn": 4
+      },
+      {
+        "video_id": "v000028",
+        "n_gt": 2,
+        "n_pred": 2,
+        "tp": 0,
+        "fp": 2,
+        "fn": 2
+      },
+      {
+        "video_id": "v000037",
+        "n_gt": 4,
+        "n_pred": 2,
+        "tp": 1,
+        "fp": 1,
+        "fn": 3
+      },
+      {
+        "video_id": "v000038",
+        "n_gt": 6,
+        "n_pred": 6,
+        "tp": 2,
+        "fp": 4,
+        "fn": 4
+      },
+      {
+        "video_id": "v000047",
+        "n_gt": 3,
+        "n_pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3
+      },
+      {
+        "video_id": "v000057",
+        "n_gt": 7,
+        "n_pred": 1,
+        "tp": 0,
+        "fp": 1,
+        "fn": 7
+      },
+      {
+        "video_id": "v000066",
+        "n_gt": 7,
+        "n_pred": 1,
+        "tp": 1,
+        "fp": 0,
+        "fn": 6
+      },
+      {
+        "video_id": "v000075",
+        "n_gt": 4,
+        "n_pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 4
+      },
+      {
+        "video_id": "v000085",
+        "n_gt": 6,
+        "n_pred": 4,
+        "tp": 0,
+        "fp": 4,
+        "fn": 6
+      },
+      {
+        "video_id": "v000094",
+        "n_gt": 5,
+        "n_pred": 1,
+        "tp": 0,
+        "fp": 1,
+        "fn": 5
+      },
+      {
+        "video_id": "v000095",
+        "n_gt": 15,
+        "n_pred": 6,
+        "tp": 5,
+        "fp": 1,
+        "fn": 10
+      },
+      {
+        "video_id": "v000106",
+        "n_gt": 11,
+        "n_pred": 4,
+        "tp": 4,
+        "fp": 0,
+        "fn": 7
+      },
+      {
+        "video_id": "v000117",
+        "n_gt": 7,
+        "n_pred": 0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 7
+      }
+    ],
+    "precision_score_75": 21.51
+  }
+}
