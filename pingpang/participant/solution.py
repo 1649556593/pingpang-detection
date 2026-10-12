@@ -13,9 +13,11 @@
 """乒乓球检测与落点判断：支持 CPU 调试和 TensorRT GPU 推理。"""
 
 
+import math
 import os
 from pathlib import Path
 
+import cv2
 import numpy as np
 
 from core.types import Landing, RunContext, VideoMeta
@@ -23,6 +25,7 @@ from core.types import Landing, RunContext, VideoMeta
 from .base_solution import BaseSolution
 from .ball_detector import BallDetector
 from .bounce_detector import BounceDetector
+from .table_detector import TableDetector
 
 
 # 保留官方原来的落点判断参数
@@ -137,18 +140,29 @@ class Solution(BaseSolution):
         #    里返回就进文件了，之后无法再删。详见 bounce_detector.py 的说明。
         self.bounce = BounceDetector()
         self._held: list[Landing] = []
+        self.table_detector = TableDetector()
 
     def reset(self, video_meta: VideoMeta) -> None:
         self.det.reset()
         self.traj = []
         self.last_emit = -10_000
         self._held = []
+        self._table_frames = {}
 
     def process_frame(
         self, frame_rgb, frame_meta
     ) -> list[Landing]:
 
         fid = frame_meta["frame_id"]
+
+        # 只保存球台模型实际使用的缩小画面，供收尾时对落点做逐帧台面核验。
+        # 模型只在最终候选帧运行，避免每帧做一次 YOLO 推理。
+        h, w = frame_rgb.shape[:2]
+        scale = min(640.0 / w, 640.0 / h)
+        rw, rh = round(w * scale), round(h * scale)
+        self._table_frames[fid] = (
+            cv2.resize(frame_rgb, (rw, rh)), w / rw, h / rh
+        )
 
         det = self.det.detect(
             frame_rgb,
@@ -194,7 +208,7 @@ class Solution(BaseSolution):
             angle=angle,
             image_width=getattr(video_meta, "width", None),
         )
-        return [
+        events = [
             e if isinstance(e, Landing)
             else Landing(
                 frame_id=int(e["frame_id"]),
@@ -203,6 +217,41 @@ class Solution(BaseSolution):
             )
             for e in kept
         ]
+        return self._filter_table_and_discontinuity(events)
+
+    def _filter_table_and_discontinuity(self, events: list[Landing]) -> list[Landing]:
+        """拒绝缺帧后的速度跳变，再用事件帧的球台框检查位置。"""
+        by_fid = {point[0]: i for i, point in enumerate(self.traj)}
+        kept = []
+        for event in events:
+            j = by_fid.get(int(event.frame_id) + 1)
+            if j is not None and 0 < j < len(self.traj) - 1:
+                prev, cur, nxt = self.traj[j - 1:j + 2]
+                gap_after = nxt[0] - cur[0]
+                if gap_after > 1:
+                    speed_before = math.hypot(
+                        cur[1] - prev[1], cur[2] - prev[2]
+                    ) / (cur[0] - prev[0])
+                    speed_after = math.hypot(
+                        nxt[1] - cur[1], nxt[2] - cur[2]
+                    ) / gap_after
+                    if (min(speed_before, speed_after) > 0.5
+                            and max(speed_before, speed_after)
+                            / min(speed_before, speed_after) > 4.0):
+                        continue
+
+            saved = self._table_frames.get(int(event.frame_id))
+            if saved is not None:
+                frame, sx, sy = saved
+                box = self.table_detector.detect(frame)
+                if box is not None and not (
+                    box["x1"] * sx - 50 <= event.x <= box["x2"] * sx + 50
+                    and box["y1"] * sy - 50 <= event.y <= box["y2"] * sy + 50
+                ):
+                    continue
+            kept.append(event)
+        self._table_frames.clear()
+        return kept
 
     def _emit(self, need_future: int) -> list[Landing]:
 
