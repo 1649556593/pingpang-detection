@@ -123,7 +123,11 @@ res = TrajectoryBuilder(video_id, n_frames).finalize()
 | 参数 | 默认 | 作用 |
 |---|---|---|
 | `min_conf` | 0.35 | 低于此置信度的检测按缺失处理 |
-| `spike_tol` | 90.0 | 偏离前后连线多少像素才可能是跳点 |
+| `ref_height` | 1080.0 | **像素阈值标定时的画面高度**。所有像素阈值都按 `img_height/ref_height` 等比缩放（720p 下 150px → 100px），与 C 的做法一致 |
+| `spike_mode` | `"x"` | 跳点判据：`"chord"`（2D 弦距离，会误删球的飞行最高点）或 `"x"`（x 连续性，推荐） |
+| `spike_x_tol` | 150.0 | x 模式的跳点阈值（px，1080p 标定）。154 条训练视频实测：准确率 25% / 召回 50%（旧 chord@90 是 10% / 33%） |
+| `spike_gap` | 6 | 跳点判定的最大邻居间隔（帧） |
+| `spike_tol` | 90.0 | chord 模式的跳点阈值（px，1080p 标定） |
 | `max_gap_fill` | 4 | 最多用线性插值补几帧 |
 | `slope_win` | 3 | 凸起判据里，缺口两侧各取几个"外侧点"来连弦 |
 | `bounce_bulge` | 8.0 | 缺口两端凸出弦至少多少像素才判 `possible_bounce`（**默认值未经充分校准，样本只有 4 个正例**） |

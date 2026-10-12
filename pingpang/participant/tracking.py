@@ -53,8 +53,25 @@ from pathlib import Path
 
 # ── 可调参数 ────────────────────────────────────────────────────────────────
 DEFAULT_CFG: dict = {
+    # 所有"像素"阈值都是在 1080p 下标定的；实际使用时按画面高度等比缩放
+    #（ref_height=1080 ⇒ 720p 下 150px 会变成 100px）。与 C 的做法一致。
+    "ref_height": 1080.0,
     "min_conf": 0.35,      # 低于此置信度的检测不进轨迹（按缺失处理）
     "spike_tol": 90.0,     # 偏离前后连线超过这么多像素才可能是跳点
+    # 跳点判据用哪个：
+    #   "chord" = 到前后连线的距离（旧版）。缺点：**球道的飞行最高点**
+    #             （y 的局部极小）天然远离连线，会被误删 —— 实测在 154 条训练
+    #             视频上剔除准确率只有 13%（15 个里 13 个是好的）。
+    #   "x"     = x 方向的连续性。真点的 x 是光滑的（中位偏离 1.3px），
+    #             假检测跳到别的物体上时 x 会突然跳（中位 50px+）。
+    #             **不受 y 极值影响**，所以不会误删飞行最高点。
+    "spike_mode": "x",
+    # x 模式的阈值（与候选点体检的 max_x_resid 分开：体检是 90，剔跳点更保守取 150）
+    # 依据：154 条训练视频扫描 —— 150 时准确率 25% / 召回 50%（旧 chord@90 是 10% / 33%）
+    "spike_x_tol": 150.0,
+    "spike_gap": 6,        # 跳点判定的最大邻居间隔（帧）。
+                           # 太小会漏掉"长缺口边缘"的假检测 —— 而那里正是
+                           # 插值的端点，漏掉它会让插值横跨整个画面（见文档）
     "max_gap_fill": 4,     # 最多用线性插值补几帧的缺口
     "slope_win": 3,        # 凸起判据里，缺口两侧各取几个"外侧点"来连弦
     "bounce_bulge": 8.0,   # 缺口两端凸出弦至少多少像素，才判为"可能触台"
@@ -169,13 +186,21 @@ class TrajectoryBuilder:
     """把逐帧检测点整理成可信轨迹。"""
 
     def __init__(self, video_id: str = "", n_frames: int | None = None,
-                 cfg: dict | None = None):
+                 cfg: dict | None = None, img_height: float = 1080.0):
         self.video_id = video_id
         self.n_frames = n_frames
+        self.img_height = float(img_height)
         self.cfg = dict(DEFAULT_CFG)
         if cfg:
             self.cfg.update({k: v for k, v in cfg.items() if k in DEFAULT_CFG})
         self.raw: dict[int, tuple[float, float, float]] = {}
+
+    def _scale(self) -> float:
+        """把"1080p 标定"的像素阈值换算到当前画面高度。"""
+        ref = float(self.cfg.get("ref_height", 1080.0))
+        if ref <= 0:
+            return 1.0
+        return self.img_height / ref
 
     # ── 输入 ────────────────────────────────────────────────────────────────
     def add(self, frame: int, x=None, y=None, conf: float = 0.0) -> bool:
@@ -199,16 +224,23 @@ class TrajectoryBuilder:
 
     # ── 内部：跳点剔除 ──────────────────────────────────────────────────────
     def _despike(self, frames: list[int]) -> tuple[list[int], list[dict]]:
-        tol = float(self.cfg["spike_tol"])
-        eps = float(self.cfg["bounce_eps"])
+        s = self._scale()
+        tol = float(self.cfg["spike_tol"]) * s
+        eps = float(self.cfg["bounce_eps"]) * s
         n = len(frames)
+        gap_win = int(self.cfg.get("spike_gap", 6))
+        mode = str(self.cfg.get("spike_mode", "x"))
+        # "x" 模式：用 x 连续性（不受 y 极值干扰）；阈值沿用 max_x_resid
+        x_tol = float(self.cfg.get("spike_x_tol", 150.0)) * s
+        x_win = int(self.cfg.get("cand_win", 3))
+        pts_all = {f: self.raw[f] for f in frames}
         # 第一步：对每个内部点算出"到前后连线的距离"，并记录它是不是 y 局部极大
         dev = [0.0] * n              # 到前后连线（弦）的距离
         usable = [False] * n         # 前后点是否都足够近，可以参与判断
         is_peak = [False] * n        # 是否为 y 方向局部极大（可能是触台峰）
         for i in range(1, n - 1):
             fp, f, fn = frames[i - 1], frames[i], frames[i + 1]
-            if not (0 < f - fp <= 3 and 0 < fn - f <= 3):
+            if not (0 < f - fp <= gap_win and 0 < fn - f <= gap_win):
                 continue
             usable[i] = True
             xp, yp, _ = self.raw[fp]
@@ -218,12 +250,18 @@ class TrajectoryBuilder:
             is_peak[i] = (y > yp + eps) and (y > yn + eps)
             t = (f - fp) / float(fn - fp)
             dev[i] = math.hypot(x - (xp + t * (xn - xp)), y - (yp + t * (yn - yp)))
+            if mode == "x":
+                # 换成 x 连续性：只看横向，不受 y 的峰/谷影响
+                r = x_residual(pts_all, f, x_win)
+                dev[i] = 0.0 if r is None else r
         # 第二步：只剔除"离弦最远"的那一个。
         # 否则一个跳点会把它左右两个正常点也一起拖下水（它们与跳点连成的弦同样离谱）。
         kept: list[int] = []
         rejected: list[dict] = []
         for i, f in enumerate(frames):
-            if (usable[i] and dev[i] > tol and not is_peak[i]
+            thr = x_tol if mode == "x" else tol
+            # x 模式下不需要 y 峰保护（x 连续性天然不受 y 峰/谷影响）
+            if (usable[i] and dev[i] > thr and (mode == "x" or not is_peak[i])
                     and dev[i] >= dev[i - 1] and dev[i] >= dev[i + 1]):
                 x, y, _ = self.raw[f]
                 rejected.append({
@@ -286,8 +324,9 @@ class TrajectoryBuilder:
 
         只在极端情况下触发，不影响正常数据。
         """
-        th = float(self.cfg.get("cut_shift", 250.0))
-        fol = float(self.cfg.get("cut_follow", 80.0))
+        s = self._scale()
+        th = float(self.cfg.get("cut_shift", 250.0)) * s
+        fol = float(self.cfg.get("cut_follow", 80.0)) * s
         cuts: set = set()
         n = len(kept)
         for i in range(1, n):
@@ -355,7 +394,7 @@ class TrajectoryBuilder:
               cuts: set | None = None) -> tuple[list[TrackPoint], list[Gap]]:
         cuts = cuts or set()
         maxfill = int(self.cfg["max_gap_fill"])
-        bulge_th = float(self.cfg["bounce_bulge"])
+        bulge_th = float(self.cfg["bounce_bulge"]) * self._scale()
         method = str(self.cfg.get("fill_method", "linear"))
         fill_win = int(self.cfg.get("fill_win", 8))
         fill_bounce = bool(self.cfg.get("fill_bounce", False))
@@ -507,6 +546,8 @@ def x_residual(pts: dict, frame: int, win: int = 3) -> float | None:
 
     所以 x 的连续性是一个干净的判别特征，而 y 的特征（凸起大小）分不开。
     """
+    if frame not in pts:
+        return None                      # 该帧没有点，无从判断
     near = [f for f in pts if f != frame and abs(f - frame) <= win]
     if len(near) < 4:
         return None
@@ -523,7 +564,8 @@ def x_residual(pts: dict, frame: int, win: int = 3) -> float | None:
     return abs(pts[frame][0] - (a * frame + b))
 
 
-def filter_candidates(cands: list, pts: dict, cfg: dict | None = None) -> list:
+def filter_candidates(cands: list, pts: dict, cfg: dict | None = None,
+                      img_height: float = 1080.0) -> list:
     """剔除 x 不连续的候选点 —— 即"检测器锁到干扰物"造成的假峰。
 
     参数
@@ -543,7 +585,9 @@ def filter_candidates(cands: list, pts: dict, cfg: dict | None = None) -> list:
     c = dict(DEFAULT_CFG)
     if cfg:
         c.update({k: v for k, v in cfg.items() if k in DEFAULT_CFG})
-    th = float(c["max_x_resid"])
+    ref = float(c.get("ref_height", 1080.0))
+    scale = (float(img_height) / ref) if ref > 0 else 1.0
+    th = float(c["max_x_resid"]) * scale
     if th <= 0:
         return list(cands)
     win = int(c["cand_win"])
@@ -571,8 +615,9 @@ def build_from_jsonl(path: str | Path, video_id: str | None = None,
       2) 逐帧检测日志：{"video_id":..,"frame_id":..,"x":..,"y":..,"conf":..,"observed":..}
          没检测到的帧可以直接不出现在文件里，或写 "observed": false。
     """
-    vid, n_frames, pts = load_detections(path, video_id)
-    tb = TrajectoryBuilder(video_id=vid, n_frames=n_frames, cfg=cfg)
+    vid, n_frames, height, pts = load_detections(path, video_id)
+    tb = TrajectoryBuilder(video_id=vid, n_frames=n_frames, cfg=cfg,
+                           img_height=height if height else 1080.0)
     for f in sorted(pts):
         tb.add(f, *pts[f])
     return tb.finalize()
@@ -586,7 +631,7 @@ def load_detections(path: str | Path, video_id: str | None = None):
     """
     lines = [s for s in Path(path).read_text(encoding="utf-8").splitlines() if s.strip()]
     if not lines:
-        return (video_id or ""), None, {}
+        return (video_id or ""), None, None, {}
 
     pts: dict[int, tuple[float, float, float]] = {}
     head = json.loads(lines[0])
@@ -595,8 +640,9 @@ def load_detections(path: str | Path, video_id: str | None = None):
         # ── A 的检测缓存格式 ──
         vid = str(head.get("video_id", video_id or ""))
         n_frames = head.get("n_frames")
+        height = head.get("h")
         if video_id is not None and vid != video_id:
-            return vid, n_frames, {}
+            return vid, n_frames, height, {}
         for line in lines[1:]:
             rec = json.loads(line)
             raw = int(rec.get("fid", 0))
@@ -607,7 +653,7 @@ def load_detections(path: str | Path, video_id: str | None = None):
                 continue
             pts[frame] = (float(rec["x"]), float(rec["y"]),
                           float(rec.get("conf", 1.0)))
-        return vid, (int(n_frames) if n_frames else None), pts
+        return vid, (int(n_frames) if n_frames else None), height, pts
 
     # ── 通用逐帧日志格式（首行就是数据行） ──
     vid = video_id or ""
