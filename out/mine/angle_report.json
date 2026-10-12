@@ -1,0 +1,633 @@
+{
+  "pred": "results/table_retest_margin50/predictions.jsonl",
+  "rule": "±1 frame / 50px / valid==True / one-to-one",
+  "per_angle": {
+    "0度": {
+      "tp": 18,
+      "fp": 2,
+      "fn": 3,
+      "precision": 0.9,
+      "recall": 0.8571,
+      "f1": 0.878,
+      "n_gt": 21,
+      "n_gt_invalid": 5,
+      "match_df_hist": {
+        "0": 11,
+        "1": 7
+      },
+      "match_dist_px": {
+        "median": 6.09,
+        "p90": 14.11,
+        "max": 26.1
+      },
+      "fp_near_miss_le_100px": 0,
+      "fp_far": 2,
+      "fp_profile": {
+        "coincident_but_far": 0,
+        "isolated": 2,
+        "min_dist_to_gt_px": {
+          "median": 30.7,
+          "min": 20.3
+        },
+        "top_videos": [
+          [
+            "v000001",
+            1
+          ],
+          [
+            "v000010",
+            1
+          ]
+        ]
+      },
+      "fn_cause": {
+        "UNKNOWN": 3
+      },
+      "fp_rows": [
+        {
+          "video_id": "v000001",
+          "angle": "0度",
+          "frame_id": 56,
+          "x": 1070.0,
+          "y": 457.7,
+          "near_miss_le_100px": false,
+          "min_df_to_gt": 2,
+          "min_dist_to_gt": 41.2
+        },
+        {
+          "video_id": "v000010",
+          "angle": "0度",
+          "frame_id": 77,
+          "x": 959.5,
+          "y": 361.9,
+          "near_miss_le_100px": false,
+          "min_df_to_gt": 11,
+          "min_dist_to_gt": 20.3
+        }
+      ],
+      "fn_rows": [
+        {
+          "video_id": "v000001",
+          "angle": "0度",
+          "frame_id": 58,
+          "x": 1082.14,
+          "y": 497.1,
+          "cause": "UNKNOWN"
+        },
+        {
+          "video_id": "v000028",
+          "angle": "0度",
+          "frame_id": 35,
+          "x": 893.61,
+          "y": 600.73,
+          "cause": "UNKNOWN"
+        },
+        {
+          "video_id": "v000037",
+          "angle": "0度",
+          "frame_id": 34,
+          "x": 1001.64,
+          "y": 486.99,
+          "cause": "UNKNOWN"
+        }
+      ]
+    },
+    "45度": {
+      "tp": 32,
+      "fp": 12,
+      "fn": 6,
+      "precision": 0.7273,
+      "recall": 0.8421,
+      "f1": 0.7805,
+      "n_gt": 38,
+      "n_gt_invalid": 3,
+      "match_df_hist": {
+        "0": 25,
+        "1": 7
+      },
+      "match_dist_px": {
+        "median": 7.5,
+        "p90": 31.9,
+        "max": 47.38
+      },
+      "fp_near_miss_le_100px": 0,
+      "fp_far": 12,
+      "fp_profile": {
+        "coincident_but_far": 0,
+        "isolated": 12,
+        "min_dist_to_gt_px": {
+          "median": 138.8,
+          "min": 44.9
+        },
+        "top_videos": [
+          [
+            "v000085",
+            5
+          ],
+          [
+            "v000038",
+            4
+          ],
+          [
+            "v000094",
+            2
+          ]
+        ]
+      },
+      "fn_cause": {
+        "UNKNOWN": 6
+      },
+      "fp_rows": [
+        {
+          "video_id": "v000038",
+          "angle": "45度",
+          "frame_id": 4,
+          "x": 896.9,
+          "y": 510.6,
+          "near_miss_le_100px": false,
+          "min_df_to_gt": 56,
+          "min_dist_to_gt": 75.6
+        },
+        {
+          "video_id": "v000038",
+          "angle": "45度",
+          "frame_id": 46,
+          "x": 902.6,
+          "y": 585.1,
+          "near_miss_le_100px": false,
+          "min_df_to_gt": 14,
+          "min_dist_to_gt": 141.1
+        },
+        {
+          "video_id": "v000038",
+          "angle": "45度",
+          "frame_id": 168,
+          "x": 793.6,
+          "y": 437.5,
+          "near_miss_le_100px": false,
+          "min_df_to_gt": 26,
+          "min_dist_to_gt": 266.2
+        },
+        {
+          "video_id": "v000038",
+          "angle": "45度",
+          "frame_id": 184,
+          "x": 1017.2,
+          "y": 447.1,
+          "near_miss_le_100px": false,
+          "min_df_to_gt": 42,
+          "min_dist_to_gt": 464.8
+        },
+        {
+          "video_id": "v000047",
+          "angle": "45度",
+          "frame_id": 50,
+          "x": 1071.8,
+          "y": 513.1,
+          "near_miss_le_100px": false,
+          "min_df_to_gt": 13,
+          "min_dist_to_gt": 65.3
+        },
+        {
+          "video_id": "v000085",
+          "angle": "45度",
+          "frame_id": 21,
+          "x": 1046.2,
+          "y": 610.6,
+          "near_miss_le_100px": false,
+          "min_df_to_gt": 5,
+          "min_dist_to_gt": 44.9
+        },
+        {
+          "video_id": "v000085",
+          "angle": "45度",
+          "frame_id": 103,
+          "x": 876.5,
+          "y": 578.9,
+          "near_miss_le_100px": false,
+          "min_df_to_gt": 10,
+          "min_dist_to_gt": 453.8
+        },
+        {
+          "video_id": "v000085",
+          "angle": "45度",
+          "frame_id": 154,
+          "x": 955.9,
+          "y": 549.9,
+          "near_miss_le_100px": false,
+          "min_df_to_gt": 26,
+          "min_dist_to_gt": 100.6
+        },
+        {
+          "video_id": "v000085",
+          "angle": "45度",
+          "frame_id": 192,
+          "x": 891.0,
+          "y": 560.4,
+          "near_miss_le_100px": false,
+          "min_df_to_gt": 64,
+          "min_dist_to_gt": 63.5
+        },
+        {
+          "video_id": "v000085",
+          "angle": "45度",
+          "frame_id": 202,
+          "x": 705.5,
+          "y": 429.8,
+          "near_miss_le_100px": false,
+          "min_df_to_gt": 74,
+          "min_dist_to_gt": 177.4
+        },
+        {
+          "video_id": "v000094",
+          "angle": "45度",
+          "frame_id": 39,
+          "x": 1257.2,
+          "y": 566.5,
+          "near_miss_le_100px": false,
+          "min_df_to_gt": 4,
+          "min_dist_to_gt": 136.6
+        },
+        {
+          "video_id": "v000094",
+          "angle": "45度",
+          "frame_id": 92,
+          "x": 1170.8,
+          "y": 656.2,
+          "near_miss_le_100px": false,
+          "min_df_to_gt": 5,
+          "min_dist_to_gt": 184.3
+        }
+      ],
+      "fn_rows": [
+        {
+          "video_id": "v000038",
+          "angle": "45度",
+          "frame_id": 142,
+          "x": 574.36,
+          "y": 588.37,
+          "cause": "UNKNOWN"
+        },
+        {
+          "video_id": "v000057",
+          "angle": "45度",
+          "frame_id": 10,
+          "x": 880.61,
+          "y": 565.97,
+          "cause": "UNKNOWN"
+        },
+        {
+          "video_id": "v000066",
+          "angle": "45度",
+          "frame_id": 2,
+          "x": 1033.51,
+          "y": 570.87,
+          "cause": "UNKNOWN"
+        },
+        {
+          "video_id": "v000066",
+          "angle": "45度",
+          "frame_id": 83,
+          "x": 1174.64,
+          "y": 473.85,
+          "cause": "UNKNOWN"
+        },
+        {
+          "video_id": "v000085",
+          "angle": "45度",
+          "frame_id": 16,
+          "x": 1029.59,
+          "y": 568.91,
+          "cause": "UNKNOWN"
+        },
+        {
+          "video_id": "v000085",
+          "angle": "45度",
+          "frame_id": 52,
+          "x": 1142.3,
+          "y": 447.39,
+          "cause": "UNKNOWN"
+        }
+      ]
+    },
+    "90度": {
+      "tp": 28,
+      "fp": 3,
+      "fn": 5,
+      "precision": 0.9032,
+      "recall": 0.8485,
+      "f1": 0.875,
+      "n_gt": 33,
+      "n_gt_invalid": 4,
+      "match_df_hist": {
+        "0": 23,
+        "1": 5
+      },
+      "match_dist_px": {
+        "median": 11.06,
+        "p90": 25.51,
+        "max": 38.3
+      },
+      "fp_near_miss_le_100px": 2,
+      "fp_far": 1,
+      "fp_profile": {
+        "coincident_but_far": 1,
+        "isolated": 1,
+        "min_dist_to_gt_px": {
+          "median": 49.9,
+          "min": 46.3
+        },
+        "top_videos": [
+          [
+            "v000117",
+            2
+          ],
+          [
+            "v000095",
+            1
+          ]
+        ]
+      },
+      "fn_cause": {
+        "UNKNOWN": 5
+      },
+      "fp_rows": [
+        {
+          "video_id": "v000095",
+          "angle": "90度",
+          "frame_id": 96,
+          "x": 753.3,
+          "y": 687.3,
+          "near_miss_le_100px": true,
+          "min_df_to_gt": 1,
+          "min_dist_to_gt": 49.9
+        },
+        {
+          "video_id": "v000117",
+          "angle": "90度",
+          "frame_id": 88,
+          "x": 1098.3,
+          "y": 547.8,
+          "near_miss_le_100px": true,
+          "min_df_to_gt": 1,
+          "min_dist_to_gt": 54.0
+        },
+        {
+          "video_id": "v000117",
+          "angle": "90度",
+          "frame_id": 154,
+          "x": 1066.9,
+          "y": 607.5,
+          "near_miss_le_100px": false,
+          "min_df_to_gt": 32,
+          "min_dist_to_gt": 46.3
+        }
+      ],
+      "fn_rows": [
+        {
+          "video_id": "v000106",
+          "angle": "90度",
+          "frame_id": 7,
+          "x": 1139.24,
+          "y": 486.59,
+          "cause": "UNKNOWN"
+        },
+        {
+          "video_id": "v000106",
+          "angle": "90度",
+          "frame_id": 120,
+          "x": 816.08,
+          "y": 541.1,
+          "cause": "UNKNOWN"
+        },
+        {
+          "video_id": "v000106",
+          "angle": "90度",
+          "frame_id": 134,
+          "x": 1159.75,
+          "y": 485.01,
+          "cause": "UNKNOWN"
+        },
+        {
+          "video_id": "v000106",
+          "angle": "90度",
+          "frame_id": 158,
+          "x": 1156.02,
+          "y": 450.65,
+          "cause": "UNKNOWN"
+        },
+        {
+          "video_id": "v000117",
+          "angle": "90度",
+          "frame_id": 111,
+          "x": 757.05,
+          "y": 622.14,
+          "cause": "UNKNOWN"
+        }
+      ]
+    }
+  },
+  "per_video": [
+    {
+      "video_id": "v000001",
+      "angle": "0度",
+      "n_gt": 6,
+      "n_gt_invalid": 1,
+      "n_pred": 6,
+      "tp": 5,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.8333,
+      "recall": 0.8333,
+      "f1": 0.8333
+    },
+    {
+      "video_id": "v000010",
+      "angle": "0度",
+      "n_gt": 3,
+      "n_gt_invalid": 2,
+      "n_pred": 4,
+      "tp": 3,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.75,
+      "recall": 1.0,
+      "f1": 0.8571
+    },
+    {
+      "video_id": "v000019",
+      "angle": "0度",
+      "n_gt": 6,
+      "n_gt_invalid": 1,
+      "n_pred": 6,
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "video_id": "v000028",
+      "angle": "0度",
+      "n_gt": 2,
+      "n_gt_invalid": 1,
+      "n_pred": 1,
+      "tp": 1,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6667
+    },
+    {
+      "video_id": "v000037",
+      "angle": "0度",
+      "n_gt": 4,
+      "n_gt_invalid": 0,
+      "n_pred": 3,
+      "tp": 3,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.75,
+      "f1": 0.8571
+    },
+    {
+      "video_id": "v000038",
+      "angle": "45度",
+      "n_gt": 6,
+      "n_gt_invalid": 0,
+      "n_pred": 9,
+      "tp": 5,
+      "fp": 4,
+      "fn": 1,
+      "precision": 0.5556,
+      "recall": 0.8333,
+      "f1": 0.6667
+    },
+    {
+      "video_id": "v000047",
+      "angle": "45度",
+      "n_gt": 3,
+      "n_gt_invalid": 2,
+      "n_pred": 4,
+      "tp": 3,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.75,
+      "recall": 1.0,
+      "f1": 0.8571
+    },
+    {
+      "video_id": "v000057",
+      "angle": "45度",
+      "n_gt": 7,
+      "n_gt_invalid": 0,
+      "n_pred": 6,
+      "tp": 6,
+      "fp": 0,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.8571,
+      "f1": 0.9231
+    },
+    {
+      "video_id": "v000066",
+      "angle": "45度",
+      "n_gt": 7,
+      "n_gt_invalid": 1,
+      "n_pred": 5,
+      "tp": 5,
+      "fp": 0,
+      "fn": 2,
+      "precision": 1.0,
+      "recall": 0.7143,
+      "f1": 0.8333
+    },
+    {
+      "video_id": "v000075",
+      "angle": "45度",
+      "n_gt": 4,
+      "n_gt_invalid": 0,
+      "n_pred": 4,
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "video_id": "v000085",
+      "angle": "45度",
+      "n_gt": 6,
+      "n_gt_invalid": 0,
+      "n_pred": 9,
+      "tp": 4,
+      "fp": 5,
+      "fn": 2,
+      "precision": 0.4444,
+      "recall": 0.6667,
+      "f1": 0.5333
+    },
+    {
+      "video_id": "v000094",
+      "angle": "45度",
+      "n_gt": 5,
+      "n_gt_invalid": 0,
+      "n_pred": 7,
+      "tp": 5,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.7143,
+      "recall": 1.0,
+      "f1": 0.8333
+    },
+    {
+      "video_id": "v000095",
+      "angle": "90度",
+      "n_gt": 15,
+      "n_gt_invalid": 2,
+      "n_pred": 16,
+      "tp": 15,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.9375,
+      "recall": 1.0,
+      "f1": 0.9677
+    },
+    {
+      "video_id": "v000106",
+      "angle": "90度",
+      "n_gt": 11,
+      "n_gt_invalid": 0,
+      "n_pred": 7,
+      "tp": 7,
+      "fp": 0,
+      "fn": 4,
+      "precision": 1.0,
+      "recall": 0.6364,
+      "f1": 0.7778
+    },
+    {
+      "video_id": "v000117",
+      "angle": "90度",
+      "n_gt": 7,
+      "n_gt_invalid": 2,
+      "n_pred": 8,
+      "tp": 6,
+      "fp": 2,
+      "fn": 1,
+      "precision": 0.75,
+      "recall": 0.8571,
+      "f1": 0.8
+    }
+  ],
+  "totals": {
+    "tp": 78,
+    "fp": 17,
+    "fn": 14
+  },
+  "disclaimer": "团队自测口径，非官方分数。官方匹配实现未公开。"
+}
