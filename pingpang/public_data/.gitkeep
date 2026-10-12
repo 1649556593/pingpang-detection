@@ -1,0 +1,5 @@
+# 数据目录占位文件（数据本身不进 Git，见 .gitignore）
+#
+# pingpang/public_data/   ← 官方公开验证集（15 视频 + manifest.json + GT）放这里
+# pingpang/train_data/    ← pp_train_data.zip 解压后的目录（名称待确认）
+# basketball/public_data/ ← 篮球验证集（2 视频），本阶段不投入开发，但联合自测需要

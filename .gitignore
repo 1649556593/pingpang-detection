@@ -4,7 +4,9 @@ __pycache__/
 .pytest_cache/
 
 # 数据集和运行结果
-**/public_data/
+# public_data：只忽略内容，保留目录占位（.gitkeep 需要入库，别人 clone 后要有目录）
+**/public_data/*
+!**/public_data/.gitkeep
 **/input/
 **/output/
 *.mp4
@@ -26,5 +28,57 @@ __pycache__/
 
 # Local virtualenv and offline wheel cache (not for VCS)
 .venv/
+# Local GPU experiment env (5060 / onnxruntime-gpu >= 1.20, see A_env_setup.md 3.1)
+.venv-gpu/
 wheels/
 .piptmp/
+
+# ==========================================================================
+# A 层人工判读：**只有标签文件进库**（不可再生），其余全部忽略
+# —— 素材帧图 / 队列 / 注入缓存 / 端到端跑批 / 校验日志都不进提交物
+# git 规则：父目录被排除后无法用 ! 单独放行子文件，
+#           所以先 A_audit/out/* 整体排除，再逐层放行目录与标签文件。
+# ==========================================================================
+A_audit/out/*
+!A_audit/out/review/
+!A_audit/out/review_fn/
+!A_audit/out/review_all/
+!A_audit/out/review_fill/
+A_audit/out/review/*
+A_audit/out/review_fn/*
+A_audit/out/review_all/*
+A_audit/out/review_fill/*
+!A_audit/out/review/labels.jsonl
+!A_audit/out/review/labels.csv
+!A_audit/out/review_fn/labels.jsonl
+!A_audit/out/review_fn/labels.csv
+!A_audit/out/review_fn/notes_only.jsonl
+!A_audit/out/review_all/labels.jsonl
+!A_audit/out/review_fill/labels.jsonl
+!A_audit/out/review_fill/labels.csv
+!A_audit/out/review_fill/notes_only.jsonl
+
+# ==========================================================================
+# 可重算的大产物（决策依据见 README_BEFORE_GIT.md §4）
+# ==========================================================================
+# 原始热图缓存：每帧 3x288x512 int16(Q=20000) 的旁挂 .bin + .jsonl
+# 可由 A_tools/cache_heatmaps.py --set {val,train} 重算；单文件最大 708MB
+A_tools/cache/pingpang_heat/
+# 改造前 CPU 版检测缓存留档（与已入库的 GPU 版 pingpang_{train,val}/ 重复）
+A_tools/cache/pingpang_train_cpu/
+A_tools/cache/pingpang_val_refcpu/
+# 失败样本拼图与热图调试截图（JSON 证据仍会入库，所以不整目录忽略 A_tools/out/）
+A_tools/out/failure_sheet/
+A_tools/out/*.jpg
+A_tools/out/_tmp_matcher.txt
+# Windows ACL 修复残留（本机环境产物，与项目无关）
+acl-recovery/
+# 12 组合矩阵的逐帧 CSV（聚合结论在 matrix_exp/summary.json 与 REPORT.md）
+matrix_exp/frames/
+# 已废弃 / 空的候选跑批（注意不要整目录忽略 out/：eval_cached* 与 local_cpu 已入库）
+out/cand_A/
+out/cand_B/
+out/cand_gap_cpu/
+out/cand_gap_cpu2/
+out/trim_cpu/
+out/_one/
