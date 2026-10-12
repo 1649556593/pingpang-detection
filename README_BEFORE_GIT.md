@@ -3,8 +3,8 @@
 > - **覆盖窗口**：2026-10-11 00:00 ~ 2026-10-12 22:00
 > - **生成时间**：2026-10-12 21:55（本机）
 > - **生成方式**：只读检索 —— `HISTORY_A.md`（§0.5 / §2.99–§2.104 / §3）+ `git status / log / diff / show` + 工作区逐文件比对。
-> - **本文档没有执行 add / commit / push，也没有改动任何被跟踪文件。**
-> - **网络当前不通**（`git ls-remote origin` 报 "Failed to connect to github.com:443 over proxy 127.0.0.1"），因此**没能核对远端最新状态**。
+> - **执行结果见文末 §7**：本轮改动已按 §5 拆成 **7 个提交**落在 `feat/detection`；**push 因网络不通未成功**，远端仍停在 `35ed1cc`。
+> - **网络不通**（`git ls-remote origin` 与 `git push` 都报 "Failed to connect to github.com:443 over proxy 127.0.0.1"）。
 > - 责任人：成员 A（分支 `feat/detection`）
 
 ---
@@ -260,3 +260,35 @@ git commit -m "chore(A): ignore regenerable heat caches (21.8GB) and review medi
 5. **本机只有 PowerShell 5.1、没有 `pwsh`**；所有 `.cmd` 启动器必须 **纯 ASCII + CRLF**（历史教训，否则 `goto` 直接崩）。
 6. **A 层数字不等于总分**：降阈值/补球在 A 层好看，但会多出约 187 个误检帧，必须交 C 层真实端到端复测才能作为收货依据。
 7. **云机提醒**（HISTORY_A §0.2 强制条款）：一旦要上云机测试，必须同时实测"预处理零分配改造"在评测机上的 ms/帧与 `infer_fps`，**不得拿本机 CPU / 5060 的数字当速度分依据**。
+
+---
+
+## 7. 实际执行结果（2026-10-12 22:25）
+
+**已按 §5 拆成 7 个提交，全部落在 `feat/detection`（`main` 未被触碰，未建 PR）：**
+
+| # | commit | 内容 | 规模 |
+|---|---|---|---|
+| 1 | `5d339a9` | 预处理零分配改造 + CUDA 缓存工具 | 27 files, +5628 / −36 |
+| 2 | `d5fd02e` | trim / filter-only 候选解 | 4 files, +564 |
+| 3 | `2c90608` | 判读 GUI + 审计实验台 + 4 个不弹窗离线校验 | 25 files, +9581 |
+| 4 | `e328de8` | **人工判读标签**（round1/2/3 共 9 个文件） | 9 files, +309 |
+| 5 | `b432903` | 台账 + 报告 + 可复算证据 | 53 files, +41824 / −39 |
+| 6 | `f1aed9d` | ignore 规则 + public_data 占位文件 | 3 files, +64 / −1 |
+| 7 | `7f6d974` | CUDA 重算的检测缓存 | 169 files, +22156 / −22156 |
+
+- 已跟踪文件 408 → **523**；`.git` 18.5 MB；工作区**无未跟踪且未忽略的文件、无未提交的已跟踪改动**。
+- **§3.3 第一项的处理**：没有搬动文件，改为"重写 ignore 规则" —— 先 `A_audit/out/*` 整体排除，再逐层放回 4 个 `review*/` 目录，最后只放行 9 个标签文件（`labels.jsonl` / `labels.csv` / `notes_only.jsonl`）。
+  **好处**：判读 GUI 继续原地读写 `A_audit/out/review*/labels.jsonl`，**续判不受影响**；素材图 / 队列 / 注入缓存 / 端到端跑批仍然全部忽略。
+- **§3.3 第二项**：`**/public_data/` 改成 `**/public_data/*` + `!**/public_data/.gitkeep`，两个占位文件已入库（另有已跟踪的 `pingpang/train_data/.gitkeep`）。
+- **仍留在本机、未入库**：`A_tools/cache/pingpang_heat/`（21.8 GB）、`pingpang_{train,val}_cpu|refcpu/`、`A_tools/out/failure_sheet/` 与 `*.jpg`、`acl-recovery/`、`matrix_exp/frames/`、`out/cand_*`。已逐条核实：**没有任何 .bin / 热图 / 拼图 / ACL 残留进入版本库**。
+
+**未完成：push。** `git push origin feat/detection` 报 `Failed to connect to github.com:443 over proxy 127.0.0.1`（exit 128）。网络恢复后执行：
+
+```bash
+git fetch origin
+git log --oneline HEAD..origin/feat/detection   # 先看远端有没有别人的新提交，避免非快进
+git push origin feat/detection
+```
+
+**顺带登记一个环境问题（与项目代码无关）**：本次 `git add` 一开始被系统拒绝（"访问被拒绝"）。实测原因：工作区根目录与 `A_audit/` 带有沙箱要求的**低完整性标记**，而 `.git/`、`A_tools/`、`out/`、`.venv/` **没有**，因此受限进程无法在这几个目录里新建文件。改用更宽的执行权限后 `add / commit` 全部正常。若以后受限模式下又出现"这几个目录写不进去"，原因相同。
