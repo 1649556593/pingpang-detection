@@ -12,7 +12,7 @@
 
 输出：
   A_audit/out/fill_lab/head_report.json
-  首帧补球实验.md
+  A_audit/docs/首帧补球实验.md
 
 口径：
   · A/B/C 三条件 = 完全不补 / 补中间漏帧 / 补中间帧+开头帧；
@@ -38,7 +38,7 @@ sys.path.insert(0, str(REPO / "A_audit"))
 import fill_lab as fl  # noqa: E402
 
 OUT = REPO / "A_audit" / "out" / "fill_lab"
-ROOT_MD = REPO / "首帧补球实验.md"
+ROOT_MD = REPO / "A_audit/docs/首帧补球实验.md"
 RESP_GATE = 0.50
 
 
@@ -248,7 +248,7 @@ def main() -> int:
     A("| A_audit/out/fill_lab/head_report.json | 三条件（带 GT / 可部署）完整指标 |")
     A("| A_audit/out/fill_lab/summary.json | 新增 head_fill 与 conditions 两节（其余键不变） |")
     A("| A_audit/out/fill_lab/report_head.md | 本报告副本（与既有 report.md 同处） |")
-    A("| 首帧补球实验.md | 本文件（根目录，便于查看） |")
+    A("| A_audit/docs/首帧补球实验.md | 本文件（A_audit/docs/） |")
     A("")
     A("## 4. 局限")
     A("")

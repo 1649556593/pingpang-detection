@@ -48,7 +48,7 @@ CAUSE_ZH = {
 }
 # 机器认定的"误检类"样本（无逐帧球标注的帧上检出了球）
 FP_CATS = ("TR_FP_RUN", "TR_FP_TABLE", "TR_FP_PERSON", "TR_FP_ISOLATED", "VAL_FP_0")
-# 第二轮判读队列（承接 D 报告的"检测相关漏检靶子"，见 HISTORY_A.md §2.101）。
+# 第二轮判读队列（承接 D 报告的"检测相关漏检靶子"，见 docs/A/HISTORY_A.md §2.101）。
 # 放进 MISS 组一起统计，因为它们在语义上就是"候选漏检"。
 FN_CATS = ("FN_NO_DETECT", "FN_MAX_NOT_EMITTED")
 MISS_CATS = ("TR_MISS_OCC", "TR_MISS_SMALL", "VAL_FN_0", "VAL_HIGH_HMEAN") + FN_CATS

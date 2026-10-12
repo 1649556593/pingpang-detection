@@ -116,7 +116,7 @@ def make_session(onnx_path: str | Path = ONNX, device: str = "cpu",
                 "当前解释器没有 CUDAExecutionProvider —— 你在用 CPU 版 onnxruntime。\n"
                 f"  解释器：{sys.executable}\n"
                 f"  已装 provider：{avail}\n"
-                "  修法：用 .venv-gpu（见 requirements-local-gpu.txt / A_tools/setup_gpu_env.ps1）")
+                "  修法：用 .venv-gpu（见 A_tools/requirements-local-gpu.txt / A_tools/setup_gpu_env.ps1）")
         wanted = ["CUDAExecutionProvider", "CPUExecutionProvider"]
     else:  # auto
         wanted = ([p for p in ("CUDAExecutionProvider", "CPUExecutionProvider") if p in avail]

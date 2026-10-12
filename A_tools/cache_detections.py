@@ -69,7 +69,7 @@
     .venv-gpu\\Scripts\\python -m A_tools.cache_detections --set train --device cuda
 
 · 默认仍是 `--device cpu`（行为与改造前**逐位一致**），CUDA 是显式开关；
-· CUDA 版 ORT 装在**独立的 `.venv-gpu`**（见 requirements-local-gpu.txt）：
+· CUDA 版 ORT 装在**独立的 `.venv-gpu`**（见 A_tools/requirements-local-gpu.txt）：
   官方契约的 onnxruntime-gpu 1.18.1 是 CUDA 11.8 构建，只编到 sm_90，
   本机 Blackwell sm_120 用不了；且 ORT 失败会**静默回退 CPU**，
   所以 `ort_backend.make_session` 会回读真实 provider，不是 GPU 就直接报错；

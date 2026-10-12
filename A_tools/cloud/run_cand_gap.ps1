@@ -1,6 +1,6 @@
 # Independent process: end-to-end validation of the two-rule candidate.
 # ASCII-only on purpose: Windows PowerShell 5.1 parses .ps1 as ANSI/GBK,
-# so non-ASCII bytes here corrupt quoting (see HISTORY_A.md section 0.5.8).
+# so non-ASCII bytes here corrupt quoting (see docs/A/HISTORY_A.md section 0.5.8).
 # Usage: powershell -NoProfile -File A_tools/cloud/run_cand_gap.ps1
 $ErrorActionPreference = 'Continue'
 $env:PYTHONIOENCODING = 'utf-8'
