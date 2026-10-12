@@ -151,12 +151,15 @@ res = TrajectoryBuilder(video_id, n_frames).finalize()
 
 ## 9. 自测
 
+自测脚本与模块同目录：`pingpang/participant/selftest_tracking.py`（纯标准库，
+不需要 GPU / 模型 / 网络，clone 后随处可跑）：
+
 ```bash
-python selftest_tracking.py      # 纯标准库，不需要 GPU / 模型 / 网络
+python pingpang/participant/selftest_tracking.py
 ```
 
-五项断言覆盖：干净输入、普通缺口插值、跨触台缺口不插值、跳点剔除、
-**真触台峰不被误杀**。
+八项断言覆盖：干净输入、普通缺口插值、跨触台缺口不插值、跳点剔除、
+**真触台峰不被误杀**、x 跳变假峰被过滤、真触台候选不被误杀、镜头切换切断分段。
 
 ---
 
