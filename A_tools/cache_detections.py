@@ -62,6 +62,20 @@
     键 = onnx 文件 md5[:12] + SCORE_TH
 两条任一变化，`--verify` 与 `CacheSolution` 都会判定为**失效**并拒绝使用，
 而不是悄悄给出错误结论。HEAD 行里存了生成时的环境与参数，便于追责。
+
+═══════════════════════════════════════════════════════════════════════════════
+六、加速：`--device cuda`（本机 RTX 5060）
+═══════════════════════════════════════════════════════════════════════════════
+    .venv-gpu\\Scripts\\python -m A_tools.cache_detections --set train --device cuda
+
+· 默认仍是 `--device cpu`（行为与改造前**逐位一致**），CUDA 是显式开关；
+· CUDA 版 ORT 装在**独立的 `.venv-gpu`**（见 requirements-local-gpu.txt）：
+  官方契约的 onnxruntime-gpu 1.18.1 是 CUDA 11.8 构建，只编到 sm_90，
+  本机 Blackwell sm_120 用不了；且 ORT 失败会**静默回退 CPU**，
+  所以 `ort_backend.make_session` 会回读真实 provider，不是 GPU 就直接报错；
+· HEAD 里会写 `"device"`（如 `CUDAExecutionProvider`）与 `"ort_version"`。
+  `--verify` 只在"缓存是 CPU 生成的、你现在用 cuda 去校验"时报**告警**，
+  不判失效 —— 实测两者 `x/y` 差 < 0.01 px（`A_tools/check_gpu_env.py` 有判据）。
 """
 
 from __future__ import annotations
@@ -130,16 +144,23 @@ def onnx_key(onnx_path: Path = ONNX) -> str:
     return h.hexdigest()[:12]
 
 
-def make_session(onnx_path: Path):
-    import onnxruntime as ort
+def make_session(onnx_path: Path = ONNX, device: str = "cpu"):
+    """建 ORT 会话。语义集中在 `A_tools/ort_backend.py`（含 CUDA DLL 挂载与回退检测）。
 
-    so = ort.SessionOptions()
-    so.log_severity_level = 3
-    avail = ort.get_available_providers()
-    # 故意**不设** intra_op_num_threads：实测默认最快（显式 8/16/24 线程慢 5~14 倍）
-    providers = [p for p in ("CUDAExecutionProvider", "CPUExecutionProvider") if p in avail]
-    sess = ort.InferenceSession(str(onnx_path), so, providers=providers)
-    return sess
+    默认 `device="cpu"` 时与改造前**完全一致**：
+        · 同样不设 intra_op_num_threads（实测默认最快，显式 8/16/24 线程慢 5~14 倍）
+        · 同样只给 providers 里能用的那两个
+    区别只有一点：现在会**回读 `sess.get_providers()[0]`**，请求 cuda 却回退 CPU 时报错，
+    而不是把 CPU 的成绩当成显卡的加速比。
+    """
+    from A_tools.ort_backend import make_session as _mk
+
+    return _mk(onnx_path, device)
+
+
+def ort_version() -> str:
+    import onnxruntime as ort
+    return ort.__version__
 
 
 def _normalize(frame_rgb: np.ndarray) -> np.ndarray:
@@ -158,13 +179,19 @@ class _Det:
     （`mean` 反映整帧背景响应，`max` 反映峰值）丢掉了。这两个量对 A 定位
     "误检是不是背景干扰造成的"很关键，所以在这里额外算出来（**不改变主输出**：
     `x/y/conf` 与官方实现逐位一致，已用一致性测试验证）。
+
+    `timing`（可选）：传入一个 dict 就会累计 `prep` / `infer` 秒数。
+    为什么需要：缓存生成的墙钟 = 解码 + 预处理 + 推理，**只有量出来才知道
+    换 GPU 能兑现多少**（推理快 10 倍但只占 30% 时，端到端只快 1.4 倍）。
     """
 
-    def __init__(self, sess, score_th: float = 0.7, out_channel: int = 1):
+    def __init__(self, sess, score_th: float = 0.7, out_channel: int = 1,
+                 timing: dict | None = None):
         self._sess = sess
         self._in = sess.get_inputs()[0].name
         self.score_th = score_th
         self.out_channel = out_channel
+        self.timing = timing
         self._blank = _normalize(np.zeros((IN_H, IN_W, 3), np.uint8))
         self.reset()
 
@@ -172,10 +199,16 @@ class _Det:
         self._buf = [self._blank, self._blank]
 
     def detect(self, frame_rgb, orig_w: int, orig_h: int) -> dict | None:
+        t0 = time.perf_counter()
         self._buf.append(_normalize(frame_rgb))
         self._buf = self._buf[-3:]
         inp = np.concatenate(self._buf, axis=0)[None].astype(np.float32)
+        t1 = time.perf_counter()
         heat = self._sess.run(None, {self._in: inp})[0][0, self.out_channel]
+        t2 = time.perf_counter()
+        if self.timing is not None:
+            self.timing["prep"] = self.timing.get("prep", 0.0) + (t1 - t0)
+            self.timing["infer"] = self.timing.get("infer", 0.0) + (t2 - t1)
         mask = heat > self.score_th
         if not mask.any():
             return None
@@ -231,7 +264,8 @@ def cache_path_for(set_name: str, video_id: str, group: str) -> Path:
 
 # ── 单视频 ──────────────────────────────────────────────────────────────────
 def run_one(item: dict, sess, set_name: str, score_th: float, key: str,
-            overwrite: bool, dry_run: bool) -> dict:
+            overwrite: bool, dry_run: bool, provider: str = "CPUExecutionProvider",
+            timing: dict | None = None) -> dict:
     import av
 
     out_path = cache_path_for(set_name, item["video_id"], item["group"])
@@ -241,7 +275,9 @@ def run_one(item: dict, sess, set_name: str, score_th: float, key: str,
             n = sum(1 for _ in out_path.open(encoding="utf-8")) - 1
             if head.get("onnx_key") == key and head.get("score_th") == score_th:
                 return {"video_id": item["video_id"], "skipped": True, "frames": n,
-                        "path": str(out_path)}
+                        "path": str(out_path), "head_device": head.get("device"),
+                        "device_changed": bool(head.get("device")
+                                               and head.get("device") != provider)}
         except Exception:  # noqa: BLE001
             pass
 
@@ -250,7 +286,7 @@ def run_one(item: dict, sess, set_name: str, score_th: float, key: str,
     stream = container.streams.video[0]
     w = stream.codec_context.width
     h = stream.codec_context.height
-    det = _Det(sess, score_th)
+    det = _Det(sess, score_th, timing=timing)
     det.reset()
 
     records: list[dict] = []
@@ -259,7 +295,10 @@ def run_one(item: dict, sess, set_name: str, score_th: float, key: str,
     gt_misses = 0
     t0 = time.perf_counter()
     for fid, frame in enumerate(container.decode(stream)):
+        t_dec = time.perf_counter()
         rgb = frame.to_ndarray(format="rgb24")
+        if timing is not None:
+            timing["decode"] = timing.get("decode", 0.0) + (time.perf_counter() - t_dec)
         d = det.detect(rgb, w, h)
         rec: dict = {"fid": fid}
         if d is None:
@@ -297,10 +336,16 @@ def run_one(item: dict, sess, set_name: str, score_th: float, key: str,
         "decode_rate": round(1 - n_none / max(len(records), 1), 4),
         "sec": round(elapsed, 2),
         "fps": round(len(records) / elapsed, 2) if elapsed > 0 else None,
+        "device": provider,
         "gt_frames": len(ann), "gt_hit": len(gt_dists), "gt_miss": gt_misses,
         "gt_dist_median": round(float(np.median(gt_dists)), 2) if gt_dists else None,
         "gt_dist_p90": round(float(np.percentile(gt_dists, 90)), 2) if gt_dists else None,
     }
+    if timing is not None:
+        # 本视频分项耗时（秒）。`sec` 是墙钟；三项之和 ≈ sec（差值在 json 写入与后处理）。
+        for k in ("decode", "prep", "infer"):
+            if k in timing:
+                stats[f"{k}_sec"] = round(timing[k], 2)
 
     if dry_run:
         stats["dry_run"] = True
@@ -313,6 +358,7 @@ def run_one(item: dict, sess, set_name: str, score_th: float, key: str,
         "src": str(item["path"].relative_to(REPO)) if str(item["path"]).startswith(str(REPO)) else str(item["path"]),
         "n_frames": len(records), "w": w, "h": h,
         "onnx_key": key, "score_th": score_th, "out_channel": 1,
+        "device": provider, "ort_version": ort_version(),
         "lag_note": "第 fid 条记录对应真实第 fid-1 帧（ch1=3帧栈中间帧）",
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "stats": stats,
@@ -346,6 +392,8 @@ def report(set_name: str) -> None:
     tot_frames = tot_none = tot_gt = tot_hit = tot_miss = 0
     dists: list[float] = []
     stale: list[str] = []
+    dev_hist: dict[str, int] = {}
+    sec_by_dev: dict[str, float] = {}
     rows = []
     for p, head in paths:
         if head is None:
@@ -355,6 +403,9 @@ def report(set_name: str) -> None:
             stale.append(f"{p.name}(onnx_key={head.get('onnx_key')}≠{key})")
         st = head.get("stats", {})
         n = head.get("n_frames", 0)
+        dev = head.get("device", "CPUExecutionProvider(旧缓存未记录)")
+        dev_hist[dev] = dev_hist.get(dev, 0) + 1
+        sec_by_dev[dev] = sec_by_dev.get(dev, 0.0) + float(st.get("sec") or 0.0)
         tot_frames += n
         tot_none += st.get("none", 0)
         tot_gt += st.get("gt_frames", 0)
@@ -374,14 +425,19 @@ def report(set_name: str) -> None:
     if dists:
         print(f"各视频 GT 距离中位的中位: {float(np.median(dists)):.2f} px"
               f"（容差 50 px；注意训练集是 720p，比例尺与 1080p 不同）")
+    if dev_hist:
+        print("生成后端     : " + " / ".join(
+            f"{k}×{v}（合计推理 {sec_by_dev[k]:.0f}s）" for k, v in sorted(dev_hist.items())))
     if stale:
         print(f"\n⚠ 失效缓存 {len(stale)} 个（权重或阈值变了）: {stale[:5]}")
 
 
-def verify(set_name: str) -> int:
+def verify(set_name: str, expect_provider: str | None = None) -> int:
     key = onnx_key()
     bad = []
     n_ok = 0
+    dev_hist: dict[str, int] = {}
+    mixed = []
     for p, head in _iter_heads(set_name):
         if head is None:
             bad.append((p, "HEAD 不可读"))
@@ -396,15 +452,27 @@ def verify(set_name: str) -> int:
         if [r["fid"] for r in body] != list(range(len(body))):
             bad.append((p, "fid 不连续 —— 缓存被截断或损坏"))
             continue
+        dev = head.get("device") or "(未记录)"
+        dev_hist[dev] = dev_hist.get(dev, 0) + 1
+        if expect_provider and dev not in ("(未记录)", expect_provider):
+            mixed.append(f"{p.name}: {dev}")
         n_ok += 1
-    print(f"校验 {set_name}：{n_ok} 个正常" + (f"，{len(bad)} 个异常" if bad else "，无异常 ✅"))
+    print(f"校验 {set_name}：{n_ok} 个正常" + (f"，{len(bad)} 个异常" if bad else "，无异常 OK"))
+    if dev_hist:
+        print("  生成后端：" + " / ".join(f"{k}×{v}" for k, v in sorted(dev_hist.items())))
+    if mixed:
+        print(f"  ⚠ {len(mixed)} 个缓存不是 {expect_provider} 生成的（CPU/GPU 混用）："
+              f"{mixed[:3]}")
     for p, why in bad[:10]:
-        print(f"  ✗ {p.name}: {why}")
+        print(f"  x {p.name}: {why}")
     return 1 if bad else 0
 
 
 # ── CLI ─────────────────────────────────────────────────────────────────────
 def main() -> int:
+    from A_tools._console import setup_console
+    setup_console()
+
     ap = argparse.ArgumentParser(description="检测流缓存生成器（仅公开集）")
     ap.add_argument("--set", choices=["train", "val"], default="train")
     ap.add_argument("--limit", type=int, default=None)
@@ -412,9 +480,17 @@ def main() -> int:
     ap.add_argument("--score-th", type=float, default=0.7,
                     help="解码阈值；它会写进缓存键（改它就等于换缓存）")
     ap.add_argument("--overwrite", action="store_true")
+    ap.add_argument("--device", choices=["cpu", "cuda", "auto"], default="cpu",
+                    help="推理后端。默认 cpu（与改造前逐位一致）；cuda 需 .venv-gpu")
+    ap.add_argument("--time", action="store_true",
+                    help="输出分项耗时（decode/prep/infer），用于判断换 GPU 能兑现多少")
+    ap.add_argument("--force-recompute", action="store_true",
+                    help="忽略已有缓存、强制重算，但仍**不写盘**（配 --dry-run 用来量速度）")
     ap.add_argument("--dry-run", action="store_true", help="只算不写（看速度用）")
     ap.add_argument("--report", action="store_true")
     ap.add_argument("--verify", action="store_true")
+    ap.add_argument("--expect-device", choices=["cpu", "cuda"], default=None,
+                    help="校验时要求缓存由指定后端生成（用于揪出 CPU/GPU 混用的缓存）")
     ap.add_argument("--allow-unknown-input", action="store_true")
     ap.add_argument("--json", default=None, help="把本次汇总写到该路径")
     a = ap.parse_args()
@@ -423,7 +499,8 @@ def main() -> int:
         report(a.set)
         return 0
     if a.verify:
-        return verify(a.set)
+        exp = {"cpu": "CPUExecutionProvider", "cuda": "CUDAExecutionProvider"}.get(a.expect_device)
+        return verify(a.set, exp)
 
     target = TRAIN if a.set == "train" else PUBLIC
     guard_public_only(target, a.allow_unknown_input)
@@ -440,16 +517,30 @@ def main() -> int:
     print(f"待处理 {len(items)} 条（set={a.set}）"
           + ("  [dry-run 不写文件]" if a.dry_run else ""))
 
-    sess = make_session(ONNX)
-    print(f"provider={sess.get_providers()[0]}\n")
+    try:
+        sess = make_session(ONNX, a.device)
+    except Exception as e:  # noqa: BLE001
+        print(f"✗ 建会话失败（device={a.device}）：{e}")
+        return 3
+    provider = sess.get_providers()[0]
+    print(f"device={a.device}  provider={provider}  ort={ort_version()}\n")
 
     all_stats = []
     t_start = time.perf_counter()
+    tot_timing: dict[str, float] = {}
     for i, it in enumerate(items, 1):
-        st = run_one(it, sess, a.set, a.score_th, key, a.overwrite, a.dry_run)
+        timing = {} if a.time else None
+        st = run_one(it, sess, a.set, a.score_th, key,
+                     a.overwrite or a.force_recompute, a.dry_run, provider, timing)
         all_stats.append(st)
+        if timing:
+            for k, v in timing.items():
+                tot_timing[k] = tot_timing.get(k, 0.0) + v
         if st.get("skipped"):
-            print(f"[{i}/{len(items)}] {st['video_id']:22s} 跳过（已缓存 {st['frames']} 帧）")
+            extra = ""
+            if st.get("device_changed"):
+                extra = f"  ⚠ 该缓存由 {st['head_device']} 生成（当前 {provider}）"
+            print(f"[{i}/{len(items)}] {st['video_id']:22s} 跳过（已缓存 {st['frames']} 帧）{extra}")
         else:
             tag = "dry" if a.dry_run else "ok "
             print(f"[{i}/{len(items)}] {st['video_id']:22s} {tag} "
@@ -461,14 +552,28 @@ def main() -> int:
             Path(a.json).parent.mkdir(parents=True, exist_ok=True)
             Path(a.json).write_text(
                 json.dumps({"set": a.set, "score_th": a.score_th,
-                            "onnx_key": key, "items": all_stats},
+                            "onnx_key": key, "device": a.device, "provider": provider,
+                            "ort_version": ort_version(), "items": all_stats},
                            ensure_ascii=False, indent=2), encoding="utf-8")
 
     done = [s for s in all_stats if not s.get("skipped")]
-    frames = sum(s["n_frames"] for s in all_stats)
+    if not done:
+        # 全部命中缓存时会走到这里：没有新算的视频，也就没有 fps 可报。
+        # （旧版会在下一行 KeyError —— 顺手修掉，免得再有人撞上。）
+        print(f"\n{len(all_stats)} 条全部命中缓存，没有新算的视频。"
+              f"（想强制重算：加 --overwrite）")
+        return 0
+    frames = sum(s.get("n_frames", 0) for s in all_stats)
     wall = time.perf_counter() - t_start
     print(f"\n完成 {len(all_stats)} 条（新算 {len(done)}）/ 共 {frames} 帧 / 墙钟 {wall:.0f}s"
           + (f" / 有效吞吐 {frames/wall:.2f} fps" if wall > 0 else ""))
+    if tot_timing:
+        # 这就是"换 GPU 能兑现多少"的答案：只有 infer 那一段会被 GPU 加速。
+        parts = "  ".join(f"{k}={v:.0f}s({100*v/max(wall,1e-9):.0f}%)"
+                          for k, v in sorted(tot_timing.items()))
+        print(f"分项耗时（新算部分）：{parts}")
+        print(f"  ⇒ 其中 {100*tot_timing.get('infer', 0)/max(wall,1e-9):.1f}% 是可被 GPU 加速的推理段；"
+              f"其余（解码+预处理）换卡也不会变快")
     if not a.dry_run:
         print(f"缓存目录：{(CACHE_ROOT / f'pingpang_{a.set}')}")
     return 0
