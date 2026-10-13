@@ -38,7 +38,8 @@ sys.path.insert(0, str(REPO / "pingpang" / "participant"))
 
 # 定稿的分视角拐折阈值（与 bounce_detector.DEFAULT_CFG 一致：0°=5.0）
 PER_ANGLE_K = {"0": 5.0, "45": 18.0, "90": 16.0}
-EXPECT = {"tp": 83, "fp": 13, "fn": 9, "f1": 0.882979, "score": 67.255}
+# 2026-10-13 加"弹道一致性"规则后：FP 13 -> 12（补丁层口径，官方 GT 实测）
+EXPECT = {"tp": 83, "fp": 12, "fn": 9, "f1": 0.887701, "score": 67.509}
 
 
 def check(name: str, ok: bool, detail: str = "") -> bool:
@@ -120,9 +121,9 @@ def run_relaxed_peak_ab() -> bool:
 
     off = metric([])
     on = metric(["0"])
-    ok = off == (81, 13, 11) and on == (83, 13, 9)
+    ok = off == (81, 12, 11) and on == (83, 12, 9)
     return check("0° 放松峰 A/B", ok,
-                 f"关闭 {off} → 打开 {on}（期望 关闭(81,13,11) 打开(83,13,9)）")
+                 f"关闭 {off} → 打开 {on}（期望 关闭(81,12,11) 打开(83,12,9)）")
 
 
 def run_second_pass_ab() -> bool:
@@ -151,9 +152,9 @@ def run_second_pass_ab() -> bool:
 
     off = metric(0.0)
     on = metric(0.6)
-    ok = off == (79, 13, 13) and on == (83, 13, 9)
+    ok = off == (79, 12, 13) and on == (83, 12, 9)
     return check("第二道补充 pass A/B", ok,
-                 f"关闭 {off} → 打开 {on}（期望 关闭(79,13,13) 打开(83,13,9)）")
+                 f"关闭 {off} → 打开 {on}（期望 关闭(79,12,13) 打开(83,12,9)）")
 
 
 def run_dedup_ab() -> bool:
@@ -182,9 +183,9 @@ def run_dedup_ab() -> bool:
 
     off = metric(False)
     on = metric(True)
-    ok = off == (83, 15, 9) and on == (83, 13, 9)
+    ok = off == (83, 14, 9) and on == (83, 12, 9)
     return check("相邻落点去重 A/B", ok,
-                 f"关闭 {off} → 打开 {on}（期望 关闭(83,15,9) 打开(83,13,9)）")
+                 f"关闭 {off} → 打开 {on}（期望 关闭(83,14,9) 打开(83,12,9)）")
 
 
 def run_fold_gap_ab() -> bool:
@@ -213,9 +214,52 @@ def run_fold_gap_ab() -> bool:
 
     off = metric(0)
     on = metric(8)
-    ok = off == (83, 16, 9) and on == (83, 13, 9)
+    ok = off == (83, 15, 9) and on == (83, 12, 9)
     return check("折点取样间隔 A/B", ok,
-                 f"关闭 {off} → 打开 {on}（期望 关闭(83,16,9) 打开(83,13,9)）")
+                 f"关闭 {off} → 打开 {on}（期望 关闭(83,15,9) 打开(83,12,9)）")
+
+
+def run_zigzag_ab() -> bool:
+    """A/B 校验"弹道一致性"（球不会在十几帧里来回折返多次）：关掉 83/13/9，打开 83/12/9。
+
+    依据：86 个最终落点里 83 个**真点**的"大折返"次数最大是 2，
+    唯一达到 4 次的是 v000085 帧 154 那个误报（检测点在一簇位置之间来回跳）。
+    安全条件"真点 < 4 次"在 5 组 × 2 半集上全部成立（余量 2）。
+    """
+    from c_conf_filter import build, match_count
+    from c_pipeline import angle_map
+    from c_replay import load_baseline_pred, load_cache
+    from bounce_detector import BounceDetector
+
+    _d, gt, _a = build()
+    cache, base, am = load_cache(), load_baseline_pred(), angle_map()
+
+    def filters(enabled):
+        return {"reject_vx_reversal": True, "vx_reversal_min": 2.0,
+                "zigzag": {"enabled": enabled},
+                "by_angle": {"0": {"dx_max": 200.0, "env_max": 5.0, "env_span": 8,
+                                   "env_kink_mult": 3.0, "fold_gap_after": 3},
+                             "45": {}, "90": {}}}
+
+    def metric(enabled):
+        det = BounceDetector({"filters": filters(enabled)})
+        tp = fn = n = 0
+        for vid in sorted(cache):
+            traj = [(r["fid"], r["x"], r["y"], r["conf"]) for r in cache[vid]["recs"]
+                    if not r.get("none") and float(r.get("conf", 0)) >= 0.75]
+            ex = det.extra_events(traj, base.get(vid, []), angle=am[vid], image_height=1080)
+            final = det.filter_events(sorted(list(base.get(vid, [])) + list(ex),
+                                             key=lambda e: e["frame_id"]),
+                                      traj, angle=am[vid], image_width=1920)
+            t = match_count(final, gt.get(vid, []))
+            n += len(final); tp += t; fn += len(gt.get(vid, [])) - t
+        return tp, n - tp, fn
+
+    off = metric(False)
+    on = metric(True)
+    ok = off == (83, 13, 9) and on == (83, 12, 9)
+    return check("弹道一致性 A/B", ok,
+                 f"关闭 {off} → 打开 {on}（期望 关闭(83,13,9) 打开(83,12,9)）")
 
 
 def run_credibility_ab() -> bool:
@@ -253,11 +297,11 @@ def run_credibility_ab() -> bool:
                                               "fold_gap_after": 3},
                                         "45": {}, "90": {}}}}
     cases = [
-        ("全局折变下限（关掉）", {"kink_min": 0.0, "kink_min_by_angle": {}}, (83, 16, 9)),
-        ("0° 折变下限（关掉）", {"kink_min_by_angle": {}}, (83, 14, 9)),
-        ("env 强拐折门槛（关掉）", off_env, (82, 13, 10)),
-        ("0° 右侧间隔（关掉）", no_fold_after, (83, 14, 9)),
-        ("第二道折点连续性（关掉）", {"second_pass_contiguous": False}, (83, 14, 9)),
+        ("全局折变下限（关掉）", {"kink_min": 0.0, "kink_min_by_angle": {}}, (83, 15, 9)),
+        ("0° 折变下限（关掉）", {"kink_min_by_angle": {}}, (83, 13, 9)),
+        ("env 强拐折门槛（关掉）", off_env, (82, 12, 10)),
+        ("0° 右侧间隔（关掉）", no_fold_after, (83, 13, 9)),
+        ("第二道折点连续性（关掉）", {"second_pass_contiguous": False}, (83, 13, 9)),
         # ⚠ 下面这条**已由训练集证否**（真球位移可达 0.151×W > 0.13），默认关闭；
         #   这里只断言"打开它在本机上的效果"，防止有人误开。
         ("单帧位移上限 0.13（已证否，打开）", {"speed_cap_frac": 0.13}, (83, 11, 9)),
@@ -269,10 +313,10 @@ def run_credibility_ab() -> bool:
             ok = False
         detail.append(f"{name} 关闭{off}/期望{want_off}")
     on = metric(None)
-    if on != (83, 13, 9):
+    if on != (83, 12, 9):
         ok = False
     return check("数据可信度 A/B", ok,
-                 "；".join(detail) + f"；全部按默认 {on}（期望 (83,13,9)）")
+                 "；".join(detail) + f"；全部按默认 {on}（期望 (83,12,9)）")
 
 
 def run_module_vs_experiment() -> bool:
@@ -324,6 +368,7 @@ def run_module_vs_experiment() -> bool:
                            "kink_min_by_angle": {},
                            "speed_cap_frac": 0.0,
                            "filters": {"reject_vx_reversal": True, "vx_reversal_min": 2.0,
+                                       "zigzag": {"enabled": False},
                                        "by_angle": {"0": {"dx_max": 200.0, "env_max": 5.0,
                                                           "env_span": 8, "env_kink_mult": 3.0},
                                                     "45": {}, "90": {}}}})
@@ -362,7 +407,7 @@ def main() -> int:
     print("═══ C 层回归 ═══")
     results = [run_verify(), run_module_vs_experiment(), run_relaxed_peak_ab(),
                run_second_pass_ab(), run_dedup_ab(), run_fold_gap_ab(),
-               run_credibility_ab(), run_metrics(), run_selftest()]
+               run_zigzag_ab(), run_credibility_ab(), run_metrics(), run_selftest()]
     print("═══ " + ("全部通过" if all(results) else "有失败项，先修再继续") + " ═══")
     return 0 if all(results) else 1
 

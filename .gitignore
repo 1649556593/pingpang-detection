@@ -73,10 +73,15 @@ experiments/local/
 
 # ---------- 六、C 的实验产物与打包物（可重新生成，不进仓库）----------
 # 仓库根目录下的 out/ 是本地跑 run.py 的输出（predictions.jsonl / run_status.json / run.log）
-# 用 /out/ 锚定根目录：**不要**写成 out/，否则会连 A_tools/out/（A 的分析产物）一起忽略掉
-# 例外：out/local_cpu/ 与 out/c_final/ 是 C 工具链的输入，**已入库**；
-#       tracked 文件不受本规则影响（本规则只挡以后新生成的跑批输出）
-/out/
+# 用 /out/ 锚定根目录：**不要**写成 out/，否则会连 A_tools/out/（A 的分析产物）一起忽略掉。
+# 只忽略 /out/ 的**内容**（/out/*），这样个别子目录仍可放行——
+# 早期写成 /out/ 会把新加的 out/c_final_1013/ 也挡掉（D 复核要求的证据文件会静默提交不上）。
+/out/*
+# 例外：C 工具链的输入与证据目录（它们必须进仓库）
+!/out/c_final/
+!/out/c_final_1013/
+!/out/local_cpu/
+!/out/mine/
 
 
 # ---------- 七、编辑器与系统垃圾文件 ----------

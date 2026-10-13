@@ -259,6 +259,20 @@ DEFAULT_CFG: dict = {
             "45": {},          # 45° 上加任何过滤在留一法下都亏（见 docs §14），保持原样
             "90": {},
         },
+        # ── 弹道一致性（2026-10-13 加）：球不会在十几帧里来回折返很多次 ──────────
+        # 依据：v000085 尾部（45°）的检测点在一簇位置之间来回跳——相邻点动辄
+        #   100~250px、方向反复反号（f140:(876,579) f143:(983,451) f146:(875,579)
+        #   f149:(1087,438) f151:(984,449) ...），而真球在图像里是一条光滑曲线，
+        #   一次触台最多让法向分量反折一次。
+        # 实测（15 条验证集、86 个最终落点）：83 个**真点**的"大折返"次数最大是 2，
+        #   唯一达到 4 次的就是那个误报 ⇒ 阈值取 4（>=4 才删），安全余量 2。
+        # 半集复算（5 组 × 2 半）：每一半的真点最大折返次数都 ≤ 2，规则跨样本成立。
+        # 平台：window 4~10 帧 × min_step 25~40px × 阈值 4 删掉的是同一个点，
+        #   端到端 70.20 → **70.51**（TP 一个没丢）。取中间值 window=6 / min_step=40。
+        # 失败方向：把一次极快攻防误判成跳变会删掉真点（贵，比多留误报贵约 40%），
+        #   所以阈值取平台的保守一侧（4，而不是 2 或 3）。
+        # 放在整条过滤链**最后**：它只做删除，不影响前面的去重/离群拟合结果。
+        "zigzag": {"enabled": True, "window": 6, "min_step": 40.0, "max_reversals": 3},
     },
 }
 
@@ -290,6 +304,30 @@ def is_kink_candidate(traj: list, j: int, threshold: float) -> bool:
     if j < 1 or j + 1 >= len(traj):
         return False
     return kink_value(traj, j) <= -threshold
+
+
+def _reversal_count(traj: list, frame_id: int, window: int, min_step: float) -> int:
+    """候选落点前后 ±window 帧内，轨迹**方向反转**的次数（只数"大"步长）。
+
+    用于"弹道一致性"：真球在图像里是光滑曲线，一次触台只让法向分量反折一次；
+    检测跳变会在一簇位置之间来回跳，方向反复反号。
+
+    traj 元素形如 (fid, x, y, conf)，fid = 真实帧 + 1。
+    只统计位移长度 > min_step 的段，避免把球在轨迹顶点附近的微小抖动算成折返。
+    """
+    sel = [(t[0] - 1, t[1], t[2]) for t in traj if abs(t[0] - 1 - frame_id) <= window]
+    if len(sel) < 3:
+        return 0
+    steps = []
+    for a, b in zip(sel, sel[1:]):
+        dx, dy = b[1] - a[1], b[2] - a[2]
+        steps.append((dx, dy, (dx * dx + dy * dy) ** 0.5))
+    count = 0
+    for s1, s2 in zip(steps, steps[1:]):
+        if (s1[0] * s2[0] + s1[1] * s2[1]) < 0 \
+                and s1[2] > min_step and s2[2] > min_step:
+            count += 1
+    return count
 
 
 # ── 对外接口 ────────────────────────────────────────────────────────────────
@@ -519,7 +557,9 @@ class BounceDetector:
         span = int(spec.get("env_span") or 8)
         env_kink_mult = float(spec.get("env_kink_mult") or 0.0)
         fold_gap_after = int(spec.get("fold_gap_after") or 0)
-        if not (use_rev or dx_max > 0 or env_max > 0):
+        zz = filt.get("zigzag") or {}
+        zz_on = bool(zz.get("enabled", True))
+        if not (use_rev or dx_max > 0 or env_max > 0 or zz_on):
             return events
         if image_width:
             dx_max *= float(image_width) / 1920.0
@@ -619,6 +659,16 @@ class BounceDetector:
                         continue
                 squeezed.append(e)
             kept = squeezed
+
+        # 最后一道：弹道一致性 —— 来回折返的轨迹不是球
+        # （见 DEFAULT_CFG 里 zigzag 的注释；只做删除，放在链尾不影响前面的结果）
+        if zz_on:
+            window = int(zz.get("window", 6))
+            min_step = float(zz.get("min_step", 40.0))
+            limit = int(zz.get("max_reversals", 3))
+            kept = [e for e in kept
+                    if _reversal_count(traj, int(_g(e, "frame_id")) - shift,
+                                       window, min_step) <= limit]
         return kept
 
 
