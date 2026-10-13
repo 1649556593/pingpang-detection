@@ -1,40 +1,110 @@
-# Python
+# ==========================================================================
+# .gitignore —— 2026-10-13 合并版
+#   结构（分区注释）取自远端 feat/bounce，并汇入本地线的 A 层 / C 层规则。
+#   合并原因：两条历史各自往 .gitignore 加过规则，取并集才不会互相覆盖。
+# ==========================================================================
+
+# ---------- 一、Python 运行产物（随时能重新生成）----------
 __pycache__/
 *.pyc
+*.py[cod]
+*$py.class
 .pytest_cache/
+.mypy_cache/
+*.egg-info/
 
-# 数据集和运行结果
+# 虚拟环境：每个人机器上的环境不一样，谁用谁本地建
+.venv/
+venv/
+env/
+# 本机 GPU 实验环境（5060 / onnxruntime-gpu >= 1.20，见 A_env_setup.md 3.1）
+.venv-gpu/
+wheels/
+.piptmp/
+
+# Jupyter 检查点
+.ipynb_checkpoints/
+
+
+# ---------- 二、数据集与运行结果（体积大，且 public_data 里含标准答案 GT）----------
 # public_data：只忽略内容，保留目录占位（.gitkeep 需要入库，别人 clone 后要有目录）
 **/public_data/*
 !**/public_data/.gitkeep
 **/input/
 **/output/
 *.mp4
+*.avi
+*.mov
+*.mkv
 *.zip
 
-# 大型训练权重和推理缓存
+# 官方训练集压缩包（几个 GB，放本地或云盘，不进 Git）
+pp_train_data.zip
+*train_data*.zip
+
+
+# ---------- 三、运行输出与临时文件 ----------
+# debug/ 是成员 C 离线实验用的逐帧检测表，本机生成、可以重新产出
+debug/
+*.log
+run.log
+run_status.json
+*.tmp
+*.swp
+*.swo
+
+
+# ---------- 四、大型训练权重与推理缓存 ----------
 *.pt
 *.pth
+*.ckpt
 *.engine
 *.plan
+*.trt
+checkpoints/
+runs/
 
-# 临时文件
-*.log
-*.tmp
 
-# 本地编辑器配置
+# ---------- 五、本地实验中间产物（换台机器重新生成即可）----------
+# （tools/ 是 C 的旧目录名，2026-10-13 已改名为 C_tools/，规则留着无害）
+tools/out/
+experiments/local/
+
+
+# ---------- 六、C 的实验产物与打包物（可重新生成，不进仓库）----------
+# 仓库根目录下的 out/ 是本地跑 run.py 的输出（predictions.jsonl / run_status.json / run.log）
+# 用 /out/ 锚定根目录：**不要**写成 out/，否则会连 A_tools/out/（A 的分析产物）一起忽略掉
+# 例外：out/local_cpu/ 与 out/c_final/ 是 C 工具链的输入，**已入库**；
+#       tracked 文件不受本规则影响（本规则只挡以后新生成的跑批输出）
+/out/
+
+
+# ---------- 七、编辑器与系统垃圾文件 ----------
 .vscode/
 .idea/
+.vs/
+Thumbs.db
+desktop.ini
+.DS_Store
 
-# Local virtualenv and offline wheel cache (not for VCS)
-.venv/
-# Local GPU experiment env (5060 / onnxruntime-gpu >= 1.20, see A_env_setup.md 3.1)
-.venv-gpu/
-wheels/
-.piptmp/
+
+# ---------- 八、密钥与隐私（一旦提交出去很难收回）----------
+*.pem
+*.key
+.env
+.env.*
+token*.txt
+*_secret*
+*_credential*
+
+
+# ---------- 九、打包物与评测结果 ----------
+*.tar
+/results/
+
 
 # ==========================================================================
-# A 层人工判读：**只有标签文件进库**（不可再生），其余全部忽略
+# 十、A 层人工判读：**只有标签文件进库**（不可再生），其余全部忽略
 # —— 素材帧图 / 队列 / 注入缓存 / 端到端跑批 / 校验日志都不进提交物
 # git 规则：父目录被排除后无法用 ! 单独放行子文件，
 #           所以先 A_audit/out/* 整体排除，再逐层放行目录与标签文件。
@@ -59,7 +129,7 @@ A_audit/out/review_fill/*
 !A_audit/out/review_fill/notes_only.jsonl
 
 # ==========================================================================
-# 可重算的大产物（决策依据见 README_BEFORE_GIT.md §4）
+# 十一、可重算的大产物（决策依据见 README_BEFORE_GIT.md §4）
 # ==========================================================================
 # 原始热图缓存：每帧 3x288x512 int16(Q=20000) 的旁挂 .bin + .jsonl
 # 可由 A_tools/cache_heatmaps.py --set {val,train} 重算；单文件最大 708MB
@@ -82,7 +152,3 @@ out/cand_gap_cpu/
 out/cand_gap_cpu2/
 out/trim_cpu/
 out/_one/
-
-# Preserve main branch exclusions
-*.tar
-/results/
