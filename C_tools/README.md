@@ -1,9 +1,9 @@
-# tools/ 索引 —— 成员 C 的工具箱
+# C_tools/ 索引 —— 成员 C 的工具箱（2026-10-13 从 tools/ 改名）
 
 > 全部脚本都是**离线**跑的（吃 `A_tools/cache/` 里的检测缓存，不需要 GPU）。
 > 运行前设两个环境变量：
 > ```powershell
-> $env:PYTHONIOENCODING="utf-8"; $env:PYTHONPATH="tools"
+> $env:PYTHONIOENCODING="utf-8"; $env:PYTHONPATH="C_tools"
 > ```
 > 换缓存（例如换成云端 TRT 那份）：`$env:C_CACHE_DIR="A_tools\cache\pingpang_val_trt"`
 
@@ -13,7 +13,7 @@
 
 | 文件 | 用途 | 什么时候用 |
 |---|---|---|
-| **`c_regression.py`** | **一键回归：6 项检查全过才算没弄坏** | **每次改完算法第一件事** |
+| **`c_regression.py`** | **一键回归：10 项检查全过才算没弄坏** | **每次改完算法第一件事** |
 | `c_pipeline.py` | 现行流水线：官方规则 → 补丁 → conf → 后视过滤，产出最终预测 | 想拿到"最终版预测"时 |
 | `c_replay.py` | **官方规则的离线复现器**（含 `_emit` 时序、`fid-1` 补偿），与官方产物逐条比对 | 怀疑口径不一致时；`verify` 子命令自证 15/15 |
 | `c_candidates.py` | 候选判据与统一发射引擎（kink / 峰值 / 增量补丁） | 想试新的候选判据时 |
@@ -51,6 +51,20 @@
 | `c_cache_scale.py` | 本机重跑检测、**额外记录球的成像尺寸**（生成 `A_tools/cache/pingpang_val_scale/`） |
 | `c_train_check.py` | 用训练集 154 段人工标注做**独立复核**（报点密度 / 球台几何 / 分辨率尺度） |
 | `c_scale_test.py` | 球尺寸通道的区分度检验（结论：该通道不可用，见 docs §21） |
+
+## 六、优化边界探针 `probes/`（2026-10-13 第二轮）
+
+`probes/` 回答"**70.20 之后还能不能优化**"这个问题：18 个脚本逐条实测了
+7 类 14 种修法，**全部为负收益或打平**。每个脚本对应报告里的一个结论，
+索引见 **`probes/README.md`**，结论见 **`docs/C_report_2026-10-13.md`**。
+
+最常用的三个：
+
+| 文件 | 用途 |
+|---|---|
+| `probes/eval_off.py` | **离线复现整条流水线**（秒级，输出与官方入口逐条一致 83/3/9 = 70.199） |
+| `probes/fn_rule_trace.py` | 逐个漏报点名"是哪条规则删的" |
+| `probes/gt_vs_extremum.py` | 现行判据（球心 y 极值）与 GT 帧的对齐率 72/92 |
 
 ## 附：已归档的一次性实验脚本
 

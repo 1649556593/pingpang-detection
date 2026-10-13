@@ -4,9 +4,13 @@
 ------
 官方规则不动，在其上叠加「触台候选增量补丁 + 视角专属过滤」：
 用「y 速度的拐折」(kink) 找官方漏掉的触台点，最后再统一过滤一次。
-实测在公开验证集上（团队自测口径、官方 GT）：
-    F1 0.6100 -> 0.8168，精度分 44.05 -> 62.21 / 75
-    TP / FP / FN  61 / 47 / 31  ->  78 / 21 / 14（三个视角全部提升）
+实测在公开验证集上（团队自测口径、官方 GT、含台面框过滤）：
+    F1 0.6100 -> 0.9326，精度分 44.05 -> **70.20 / 75**
+    TP / FP / FN  61 / 47 / 31  ->  83 / 3 / 9（三个视角全部提升）
+    分视角 0° **0.9500（误报 0）** / 45° 0.9041 / 90° **0.9538**
+    本配置经过 2026-10-13 的**过拟合审计**（两半交叉 + 训练集 154 段独立验证，docs §31）：
+      · 唯一被**独立数据证否**的规则（"球不可能一帧跳 0.13×画面宽"）**已关闭**；
+      · 保留的三条细调各自有分布证据（17 / 21 / 4 个事件），仍属"弱验证"，见 §31.9。
 （详见 docs/C_report_2026-10-11.md 与 docs/C_findings_2026-10-11.md）
 
 为什么是"补"而不是"换"（两个硬理由）
@@ -64,8 +68,9 @@ from typing import Iterable
 
 # 默认参数：分视角阈值
 #   ⚠ 这一组默认值 = **交付定稿配置**。公开验证集（团队自测口径、官方 GT 实测）：
-#       F1 0.6100 -> 0.8168，精度分 44.05 -> 62.21 / 75，TP/FP/FN = 78/21/14
-#       （分视角 0° 0.8780 / 45° 0.7619 / 90° 0.8485，三个视角全部提升）
+#       F1 0.6100 -> 0.9326，精度分 44.05 -> 70.20 / 75，TP/FP/FN = 83/3/9
+#       （分视角 0° 0.9500 / 45° 0.9041 / 90° 0.9538，三个视角全部提升）
+#       过拟合审计后：被训练集证否的"单帧位移上限"关闭，其余细调见 §31.9 的证据分级
 #   去重口径与官方 validate.py 完全对齐（|Δframe|<=1 且 <=50px）=> 零重复警告
 #
 # 视角从哪来：框架的 VideoMeta 里本来就有 angle 字段（manifest 的 e["angle"]），
@@ -89,6 +94,65 @@ DEFAULT_CFG: dict = {
                               # 因此不可能新增重复警告。实测 60~70 是平台（59.94），50 只有 59.64
                               # —— 收紧去重半径能删掉 1 个误报且不丢真点。
     "min_gap": 10,            # 新增落点之间的最小帧间隔
+    # ── 第二道"补充 pass"：用更低的阈值把主 pass 挤掉的弱拐折捡回来 ──────────
+    # 主 pass 每 min_gap(10) 帧只放一个点，而且是"先到先得"。于是只要一个**弱**候选
+    # 先命中，就会把 4~10 帧之后的**真**落点挤掉。实测（90°）：
+    #   v000106 帧 119/134（kink −14.2 / −13.2，主阈值 16）就是这样丢的，
+    #   v000117 帧 110（kink −15.5）同理。
+    # 补救方式：主 pass 结束后，再扫一遍"没到主阈值、但到了 frac×主阈值"的候选；
+    # 它们只要求与**已有落点**（官方 + 主 pass 已接受的点）间隔 ≥ second_pass_gap
+    # （比 min_gap 小得多），并且照样过 conf / 速度连续性 / 去重三关。
+    # 实测（公开验证集，团队自测口径、含台面过滤）：
+    #   frac×gap 网格在 frac∈[0.5,0.8]、gap∈[5,6] 上是平台（65.5~65.7）；
+    #   90° F1 0.8750 -> **0.9254**，45° 0.8205 -> 0.8250，总体 64.34 -> **65.71**（+1.37 分）。
+    #   留一法：15 折里 **14 折**选中 (frac=0.6, gap=6)，留出条合计 +3.28 分；
+    #   坐标注噪下 σ=0.5/1.0 也分别 +0.9 / +0.7（σ=2.0 时略亏 0.4，属预期外推）。
+    # frac=1.0 / 0 都表示关闭。
+    "second_pass_frac": 0.6,
+    "second_pass_gap": 6,
+    "second_pass_views": None,      # None = 全部视角；也可写 ["90"] 只补救某视角
+    # ── 相邻落点去重：同一次触台被报了两次 ────────────────────────────────
+    # 现象（成员 D 2026-10-13 复核提出）：v000095 报了 f95/f96、v000117 报了 f88/f89，
+    # 都是 Δ帧=1、相距 72~74px。一对一匹配只能认一个，另一个必然算 FP。
+    # 实测两种取舍：**保留较晚**的那次 → FP 少 2 个、TP 一个不丢（+0.71 分）；
+    # 保留较早那次反而掉一个 TP（−0.10 分）。
+    # 物理上不会误伤：25fps 下两次真触台不可能在 2 帧内发生，而 2 帧内球的位移远超 100px。
+    # 平台：dt∈[1,3] × dist∈[80,150] 结果完全相同（实测）。
+    "dedup_keep_late": {"enabled": True, "dt": 2, "dist": 100.0},
+    # ── 折点的"取样间隔"上限 ────────────────────────────────────────────────
+    # 一个折点是由前后两个检测点夹出来的；如果夹它的两点相隔太远（中间漏了好几帧），
+    # 那这个"速度差"其实是一条粗平均出来的斜率差，不代表真实触台。
+    # 实测（45°）：两个残留误报（v000038 帧 168、v000047 帧 50）的折点分别跨了
+    # **15 帧 / 10 帧**（中间检测断了），而验证集里**所有真点的折点最多跨 8 帧**。
+    # 收到"间隔必须 ≤ 8 帧"，两个误报掉、真点一个不丢：45° F1 0.8571 -> 0.8800，
+    # 总分 67.89 -> 68.47。
+    # 稳健性：坐标注噪 σ=0/0.3/0.5/1.0/2.0 全部更好（68.47/67.65/67.06/65.67/62.50
+    #         vs 67.89/67.10/66.51/65.05/61.96）；留一法 15/15 折选中、留出条 +5.17。
+    # 0 = 关闭。
+    "max_fold_gap": 8,
+    # ── 下面三条是 2026-10-13 第四轮的"数据可信度"规则（都不调判据阈值）────────
+    # ① 折变下限：任何落点（官方点或补丁点）的 |kink| 必须 ≥ 该值。
+    #    依据：官方规则只看"位置上的峰"（y 局部极大 + 落差/升幅），不看速度折变；
+    #    实测 45° 的误报 v000038 帧 184 的 |kink| 只有 4.3，而 55 个官方真点里
+    #    最小的是 5.6 ⇒ 收到 5.0（正好落在 4.3 与 5.6 中间），只掉那个误报。
+    # ② 单帧位移上限（按画面宽度归一）：球不可能一帧"跳"太远——那是检测跳点。
+    #    实测 45° 的误报 v000085 帧 154 邻居位移 285px，而所有真点最大 195px；
+    #    取 0.13 × 画面宽（1920 下 = 250px）。
+    # ③ 第二道补充 pass 要求"折点两侧连续"：它的阈值只有 0.6×，证据更弱，
+    #    就该要求更干净的测量。实测它多出来的 4 个真点全是连续帧测到的，
+    #    而多出来的误报 v000057 帧 115 是一侧跨了 2 帧。
+    # ── 折变下限 ────────────────────────────────────────────────────────────
+    # 全局 5.0：55 个官方真点的 |kink| 最小 5.6，而官方规则报出的一个误报只有 4.3。
+    # 它的作用是杀掉"抛球最高点"那类折变极小的假落点（官方规则只看位置峰，会在这里误报）。
+    "kink_min": 5.0,
+    # 0° 单独 7.5：该视角真点折变最小 8.8（21 个点），而被删的误报（v000001 帧 56，
+    # 与真落点 f58 是同一个点、早报 2 帧）只有 6.8 ⇒ 阈值落在 (6.8, 8.8) 之间。
+    "kink_min_by_angle": {"0": 7.5},
+    # ⚠ 下面这条**默认关闭**：训练集 154 段人工标注（2 万个球点）实测**真实球**的单帧
+    #   位移最大到 0.151×画面宽，而它要删的"跳点"只有 0.148 ⇒ **两者重叠，物理前提不成立**
+    #   （详见 docs §31.7）。理论上会误删真点，另有验证集 0.19% 误删率。曾用 0.13。
+    "speed_cap_frac": 0.0,
+    "second_pass_contiguous": True,
     # 最小间隔的"消费时机"：
     #   False（现行）= 候选一命中判据就消费间隔（与官方 _emit 同序）；
     #                 代价：若该候选随后因"与已有落点重复"被丢掉，间隔名额仍被占掉，
@@ -167,13 +231,31 @@ DEFAULT_CFG: dict = {
         #         留一法 5 折里 **4 折选中 7**（另 1 折选 6）⇒ 取平台中心 8。
         #   稳健性（缓存坐标加噪声，12 次平均）：span=8 在 σ=0/0.3/0.5/1/2 上
         #         全部 ≥ span=12（62.21/61.19/60.53/57.80/52.06 vs 61.69/60.42/59.73/57.10/51.59）。
+        #
+        # env_kink_mult（2026-10-13 加）：env 规则**只对强拐折生效**，
+        #   |kink| < env_kink_mult × 主阈值 的点即使处在图像最低点也保留。
+        #   依据：验证集里被 env 删掉的 15 个误报，|kink| **全部 ≥ 15.2**
+        #   （= 3.0 × 5.0），而它误删的那个真点（v000037 帧 35）只有 13.6 ⇒ 能把真点救回来、
+        #   一个误报都不放回（0° F1 0.8780 → 0.9048）。物理上说得通：
+        #   "球掉出台面"在图像 y 上是**快速下坠**（强拐折），弱拐折配最低点更可能是真触台。
+        #   ⚠ 该收益只由验证集里的 1 个真点支撑（15/15 误报都在阈值之上），
+        #     留一法给不出正估计（+0.00）⇒ 标定数据不够，提交前建议在训练集 / 云端缓存上复核。
         "by_angle": {
             # dx_max：按画面宽度归一的 0° 落点"球台投影带"半宽（以 1920 为参考）。
             #   绝对像素依赖 0° 机位距离，是整套配置里**最脆弱**的一条假设：
             #   实测平台 [193.5, 215.1]（最大真点 193.5 < 阈值 ≤ 最小残留误报 215.1），
             #   200 落在平台内、偏紧的一侧；按轨迹 x 跨度归一（相对量）实测**更差**
             #   （v000010 的误报相对位置比 v000019 的真点还靠近中位）⇒ 保留绝对量。
-            "0": {"dx_max": 200.0, "env_max": 5.0, "env_span": 8},
+            # fold_gap_after：0° 的折点**右侧**取样间隔上限（帧）。0° 视角球在图像上
+            #   移动慢，检测一断，右侧那段的"平均速度"就不可信。实测 0° 的误报
+            #   v000010 帧 77 右跨 4 帧（左只跨 1 帧），而 0° 所有真点右侧 ≤2 帧 ⇒ 收到 3。
+            # env_kink_mult=3.0：env 规则**只对强拐折生效**。证据：18 个被 env 删掉的
+            #   点里，16 个强折(|kink|>=15.2)全是误报、唯一一个弱折(13.6)是真点
+            #   ⇒ 阈值 15 落在 (13.6, 15.2)。失败方向是"多留一个误报"，代价较小。
+            # fold_gap_after=3：0° 折点**右侧**取样间隔上限。证据：0° 带缺口的落点只有 4 个
+            #   （3 个真点右侧 <=2 帧、1 个误报 4 帧）⇒ 窗口 (2, 4]。⚠ 证据最薄的一条。
+            "0": {"dx_max": 200.0, "env_max": 5.0, "env_span": 8,
+                  "env_kink_mult": 3.0, "fold_gap_after": 3},
             "45": {},          # 45° 上加任何过滤在留一法下都亏（见 docs §14），保持原样
             "90": {},
         },
@@ -249,6 +331,16 @@ class BounceDetector:
         if image_height and ref:
             thr *= float(image_height) / ref
         return thr
+
+    def kink_min_for(self, angle=None) -> float:
+        """按视角取"折变下限"（官方点与补丁点一视同仁，见 DEFAULT_CFG 注释）。"""
+        base = float(self.cfg.get("kink_min") or 0.0)
+        table = self.cfg.get("kink_min_by_angle") or {}
+        if angle is not None and table:
+            d = re.findall(r"\d+", str(angle))
+            if d and d[0] in table:
+                return float(table[d[0]])
+        return base
 
     # ---- 主接口：给定完整轨迹与已发出的落点，返回要追加的事件 ----
     def extra_events(self, traj: list, existing: Iterable,
@@ -357,6 +449,47 @@ class BounceDetector:
                               "fid": traj[j][0], "conf": float(traj[j][3])})
                 taken.append((float(out_fid), float(x), float(y2)))
 
+        # ── 第二道补充 pass：捡回被主 pass 的 min_gap 挤掉的**弱**拐折 ──────────
+        # 只在主 pass 已经收工之后跑，且只跟"已有落点"保持 second_pass_gap 的间隔，
+        # 所以不会改变主 pass 的选择；命中判据放宽到 frac×主阈值。
+        # 参数含义与实测见 DEFAULT_CFG 里 second_pass_* 的注释。
+        frac = float(self.cfg.get("second_pass_frac") or 0.0)
+        views2 = self.cfg.get("second_pass_views", None)
+        if 0.0 < frac < 1.0 and (views2 is None or key in views2):
+            gap2 = int(self.cfg.get("second_pass_gap") or 0)
+            thr2 = thr * frac
+            # 阈值只有 0.6× ⇒ 要求折点在连续帧上测到（证据更弱就要更干净，见 DEFAULT_CFG）
+            contig_only = bool(self.cfg.get("second_pass_contiguous", False))
+            taken2 = ([(float(_g(e, "frame_id")), float(_g(e, "x")), float(_g(e, "y")))
+                       for e in existing]
+                      + [(float(e["frame_id"]), float(e["x"]), float(e["y"])) for e in added])
+            for j in range(1, len(traj) - 1):
+                if is_kink_candidate(traj, j, thr):        # 主 pass 已经管过
+                    continue
+                if not is_kink_candidate(traj, j, thr2):
+                    continue
+                if contig_only and (traj[j][0] - traj[j - 1][0] != 1
+                                    or traj[j + 1][0] - traj[j][0] != 1):
+                    continue
+                out_fid = max(0, traj[j][0] + shift)
+                if any(abs(out_fid - f) < gap2 for f, _, _ in taken2):
+                    continue
+                x, y = traj[j][1], traj[j][2]
+                if any(abs(out_fid - f) <= merge_dt
+                       and ((x - px) ** 2 + (y - py) ** 2) ** 0.5 <= merge_dist
+                       for f, px, py in taken2):
+                    continue
+                conf_v = float(traj[j][3])
+                if conf_min > 0 and conf_v < conf_min:
+                    continue
+                if max_ratio > 0:
+                    r = _speed_ratio(traj, j)
+                    if r is not None and r > max_ratio:
+                        continue
+                added.append({"frame_id": out_fid, "x": x, "y": y,
+                              "fid": traj[j][0], "conf": conf_v})
+                taken2.append((float(out_fid), float(x), float(y)))
+
         added.sort(key=lambda e: e["frame_id"])
         return added
 
@@ -384,10 +517,16 @@ class BounceDetector:
         dx_max = float(spec.get("dx_max") or 0.0)
         env_max = float(spec.get("env_max") or 0.0)
         span = int(spec.get("env_span") or 8)
+        env_kink_mult = float(spec.get("env_kink_mult") or 0.0)
+        fold_gap_after = int(spec.get("fold_gap_after") or 0)
         if not (use_rev or dx_max > 0 or env_max > 0):
             return events
         if image_width:
             dx_max *= float(image_width) / 1920.0
+        # ①折变下限 ②单帧位移上限（见 DEFAULT_CFG 的注释）
+        kink_min = self.kink_min_for(angle)
+        cap_frac = float(self.cfg.get("speed_cap_frac") or 0.0)
+        speed_cap = cap_frac * float(image_width) if (cap_frac > 0 and image_width) else 0.0
         shift = int(self.cfg["frame_offset"])
 
         xs = [t[1] for t in traj]
@@ -399,6 +538,21 @@ class BounceDetector:
             x = float(_g(e, "x"))
             frame_id = int(_g(e, "frame_id"))
             k = idx_of_fid.get(frame_id - shift)
+
+            # 数据可信度三连（见 DEFAULT_CFG 里 kink_min / speed_cap_frac / fold_gap_after）
+            if k is not None and 0 < k < len(traj) - 1:
+                if kink_min > 0 and abs(kink_value(traj, k)) < kink_min:
+                    continue
+                if speed_cap > 0:
+                    step = 0.0
+                    for jj in (k - 1, k):
+                        if 0 <= jj < len(traj) - 1:
+                            step = max(step, ((traj[jj + 1][1] - traj[jj][1]) ** 2
+                                              + (traj[jj + 1][2] - traj[jj][2]) ** 2) ** 0.5)
+                    if step > speed_cap:
+                        continue
+                if fold_gap_after > 0 and traj[k + 1][0] - traj[k][0] > fold_gap_after:
+                    continue
 
             # 全局规则：水平速度在拐点处反号 ⇒ 球拍击球
             if use_rev and k is not None and k >= 2 and k + 2 < len(traj):
@@ -414,11 +568,17 @@ class BounceDetector:
                 continue
             # 视角专用 ②：与局部下包络贴合 ⇒ 是球的图像最低点（落地/出界），不是台面触球
             if k is not None and env_max > 0:
-                lo, hi = max(0, k - span), min(len(traj), k + span + 1)
-                if hi > lo:
-                    local_low = max(t[2] for t in traj[lo:hi])
-                    if local_low - float(_g(e, "y")) <= env_max:
-                        continue
+                # 但只对**强**拐折生效（见 DEFAULT_CFG 里 env_kink_mult 的注释）：
+                # 弱拐折 + 图像最低点更可能是真触台，不该被这条规则删掉。
+                env_ok = True
+                if env_kink_mult > 0 and 0 < k < len(traj) - 1:
+                    env_ok = abs(kink_value(traj, k)) >= env_kink_mult * self.threshold_for(angle, 1080)
+                if env_ok:
+                    lo, hi = max(0, k - span), min(len(traj), k + span + 1)
+                    if hi > lo:
+                        local_low = max(t[2] for t in traj[lo:hi])
+                        if local_low - float(_g(e, "y")) <= env_max:
+                            continue
             kept.append(e)
 
         # 最后一道：台面几何离群剔除（用**该视频自己的预测**鲁棒拟合台面线）
@@ -426,6 +586,39 @@ class BounceDetector:
         min_n = int(self.cfg.get("outlier_min_points") or 0)
         if max_resid > 0 and len(kept) >= max(min_n, 3):
             kept = _drop_table_outliers(kept, max_resid)
+
+        # 折点的取样间隔上限：夹出这个折点的两个检测点不能相隔太远
+        # （见 DEFAULT_CFG 里 max_fold_gap 的注释）。官方点与补丁点一视同仁。
+        max_fold_gap = int(self.cfg.get("max_fold_gap") or 0)
+        if max_fold_gap > 0 and traj:
+            by_fid = {t[0]: i for i, t in enumerate(traj)}
+            gated = []
+            for e in kept:
+                j = by_fid.get(int(_g(e, "frame_id")) - shift)
+                if (j is not None and 0 < j < len(traj) - 1
+                        and (traj[j][0] - traj[j - 1][0] > max_fold_gap
+                             or traj[j + 1][0] - traj[j][0] > max_fold_gap)):
+                    continue
+                gated.append(e)
+            kept = gated
+
+        # 收尾：相邻落点去重 —— 同一次触台报了两次时**保留较晚**的那次
+        # （见 DEFAULT_CFG 里 dedup_keep_late 的注释；实测 +0.71 分、TP 不丢）
+        dd = self.cfg.get("dedup_keep_late") or {}
+        if dd.get("enabled", True):
+            dt = int(dd.get("dt", 2))
+            dist = float(dd.get("dist", 100.0))
+            squeezed: list = []
+            for e in sorted(kept, key=lambda z: int(_g(z, "frame_id"))):
+                if squeezed:
+                    prev = squeezed[-1]
+                    if (int(_g(e, "frame_id")) - int(_g(prev, "frame_id")) <= dt
+                            and ((float(_g(e, "x")) - float(_g(prev, "x"))) ** 2
+                                 + (float(_g(e, "y")) - float(_g(prev, "y"))) ** 2) ** 0.5 <= dist):
+                        squeezed[-1] = e          # 保留较晚的那次
+                        continue
+                squeezed.append(e)
+            kept = squeezed
         return kept
 
 
@@ -538,7 +731,21 @@ def _self_test() -> None:
     assert BounceDetector({"enabled": False}).extra_events(traj1, existing=[]) == [], \
         "enabled=False 必须原样返回"
 
-    print("bounce_detector 自测通过：6/6")
+    # 场景 7：**第二道补充 pass** —— 主 pass 只认真实阈值 16，会漏掉帧 20 的弱拐折
+    #   （kink −13）；但帧 26 的强拐折（kink −18）一旦被主 pass 接受，就按 min_gap=10
+    #   把 20 也挡住了。第二道 pass 用 0.6×16=9.6 的低阈值、只要求 ≥6 帧间隔 ⇒ 把 20 捡回来。
+    ty = 100.0
+    traj7 = []
+    for t in range(0, 41):
+        if t > 0:
+            ty += 15.0 if t <= 20 else (2.0 if t <= 26 else -16.0)
+        traj7.append((t, 800.0 + 10 * t, ty, 0.95))
+    on = BounceDetector().extra_events(traj7, existing=[], angle=None)
+    off = BounceDetector({"second_pass_frac": 0.0}).extra_events(traj7, existing=[], angle=None)
+    assert sorted(e["frame_id"] for e in on) == [19, 25], f"场景7 应找到两个点，实际 {on}"
+    assert [e["frame_id"] for e in off] == [25], f"场景7 关掉第二道应只剩主点，实际 {off}"
+
+    print("bounce_detector 自测通过：7/7")
 
 
 if __name__ == "__main__":

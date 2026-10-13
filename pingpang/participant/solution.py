@@ -244,9 +244,16 @@ class Solution(BaseSolution):
             if saved is not None:
                 frame, sx, sy = saved
                 box = self.table_detector.detect(frame)
+                # 边框余量**按边分别定**（2026-10-13，成员 C）：
+                #   上边留 50px：触台瞬间球心在台面之上，靠近远端边的落点会把球心
+                #     投影到"框上边"之上（实测真点最多越上边 41px）。
+                #   下边/右边不留余量：落点不可能越过球台的近端线或右端线。
+                #     实测越下边的只有 2 个误报（越 5.4px / 29.5px）、越右边的只有
+                #     1 个误报（越 34.6px），而真点距下边最近 15.9px、距右边最近 21.4px。
+                #   左边保留原 50px：验证集里没有一个点越过左边界，为降低风险不动它。
                 if box is not None and not (
-                    box["x1"] * sx - 50 <= event.x <= box["x2"] * sx + 50
-                    and box["y1"] * sy - 50 <= event.y <= box["y2"] * sy + 50
+                    box["x1"] * sx - 50 <= event.x <= box["x2"] * sx
+                    and box["y1"] * sy - 50 <= event.y <= box["y2"] * sy
                 ):
                     continue
             kept.append(event)
