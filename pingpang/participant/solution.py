@@ -9,84 +9,280 @@
 尾帧在 finish_video 降级判定。参数在 public 验证集上粗调过（见 README 基线）。
 """
 
-from __future__ import annotations
 
+"""乒乓球检测与落点判断：支持 CPU 调试和 TensorRT GPU 推理。"""
+
+
+import math
+import os
 from pathlib import Path
 
+import cv2
 import numpy as np
 
 from core.types import Landing, RunContext, VideoMeta
 
 from .base_solution import BaseSolution
 from .ball_detector import BallDetector
+from .bounce_detector import BounceDetector
+from .table_detector import TableDetector
 
-MIN_GAP = 10         # 两次落点最小帧间隔（数据集回合节奏 ~10-12 帧/落点）
-CONF_TH = 0.75       # 轨迹点置信门槛（略高于解码阈值，抑制弱检测）
-FALL_AMP = 2.0       # 判定前的最小下落幅度（px，图像 y）
-RISE_AMP = 1.0       # 判定后的最小反弹幅度（px，图像 y）
+
+# 保留官方原来的落点判断参数
+MIN_GAP = 10
+CONF_TH = 0.75
+FALL_AMP = 2.0
+RISE_AMP = 1.0
 
 
 class Solution(BaseSolution):
-    """落点启发式：球心 y 的局部极大值 + 下落/反弹门控。"""
 
     def prepare(self, context: RunContext) -> None:
-        # 1. 权重：只带 ONNX，TRT engine 现场构建（首跑约 5 分钟，之后从缓存秒级加载）
-        onnx_path = Path(__file__).resolve().parent / "weights" / "ball.onnx"
+
+        # 1. 找到官方 ONNX 权重
+        onnx_path = (
+            Path(__file__).resolve().parent
+            / "weights"
+            / "ball.onnx"
+        )
+
         assert onnx_path.exists(), f"缺少权重: {onnx_path}"
 
-        # 2. TRT 转换：core.trt.load_or_build 自动处理缓存（按版本/GPU/ONNX 哈希分目录）
-        #    缓存目录由参赛者自己定——这里放到 <output>/trt_cache
-        from core.trt import load_or_build
-        trt_cache = Path(context.output_dir) / "trt_cache"
-        model, how = load_or_build(
-            onnx_path, trt_cache, input_name="input",
-            shape=(1, 9, 288, 512), log=print)
+        # 2. 读取环境变量，决定使用 CPU 还是 TensorRT
+        # 默认使用 trt，保持比赛原有运行方式
+        backend = os.environ.get(
+            "PINGPANG_BACKEND", "trt"
+        ).strip().lower()
 
-        # 3. 检测器：只管预处理 + 推理 + 解码，推理函数由 prepare 注入
-        self.det = BallDetector(model.infer, onnx_path)
+        if backend == "cpu":
 
-        # 4. warmup：TRT 首次推理会触发 kernel JIT 编译，跑一次 dummy 把 kernel
-        #    都预热好，避免第一视频第一帧把这个时间算进 infer_sec
-        self.det.detect(np.zeros((288, 512, 3), np.uint8), 512, 288)
+            # 3A. CPU 模式：使用 ONNX Runtime
+            import onnxruntime as ort
 
-        # 5. 回填 backend 给 run_status（让平台看到是 built 还是 loaded）
-        context.info["backend"] = f"tensorrt_{how}"
+            session = ort.InferenceSession(
+                str(onnx_path),
+                providers=["CPUExecutionProvider"]
+            )
 
-        self.traj: list[tuple[int, float, float, float]] = []
+            input_name = session.get_inputs()[0].name
+            output_name = session.get_outputs()[0].name
+
+            # 定义 CPU 推理函数
+            def infer_cpu(x_np):
+                x_np = np.ascontiguousarray(
+                    x_np, dtype=np.float32
+                )
+
+                outputs = session.run(
+                    [output_name],
+                    {input_name: x_np}
+                )
+
+                return outputs[0]
+
+            infer_fn = infer_cpu
+
+            context.info["backend"] = "onnxruntime_cpu"
+
+            print("当前推理模式：ONNX Runtime CPU")
+
+        elif backend == "trt":
+
+            # 3B. GPU 模式：保留官方 TensorRT 实现
+            from core.trt import load_or_build
+
+            trt_cache = (
+                Path(context.output_dir) / "trt_cache"
+            )
+
+            model, how = load_or_build(
+                onnx_path,
+                trt_cache,
+                input_name="input",
+                shape=(1, 9, 288, 512),
+                log=print
+            )
+
+            infer_fn = model.infer
+
+            context.info["backend"] = f"tensorrt_{how}"
+
+            print("当前推理模式：TensorRT GPU")
+
+        else:
+            raise ValueError(
+                f"不支持的推理模式: {backend}"
+            )
+
+        # 4. 将推理函数交给 BallDetector
+        self.det = BallDetector(
+            infer_fn,
+            onnx_path
+        )
+
+        # 5. 预热模型
+        self.det.detect(
+            np.zeros((288, 512, 3), np.uint8),
+            512,
+            288
+        )
+
+        # 6. 初始化轨迹和落点状态
+        self.traj: list[
+            tuple[int, float, float, float]
+        ] = []
+
         self.last_emit = -10_000
+
+        # 7. 触台补丁 + 视角专属过滤（成员 C）
+        #    事件先"扣住"，到 finish_video 统一过滤后一次性返回：
+        #    因为 core/runner.py 是**逐帧写出**的，官方事件一旦在 process_frame
+        #    里返回就进文件了，之后无法再删。详见 bounce_detector.py 的说明。
+        self.bounce = BounceDetector()
+        self._held: list[Landing] = []
+        self.table_detector = TableDetector()
 
     def reset(self, video_meta: VideoMeta) -> None:
         self.det.reset()
         self.traj = []
         self.last_emit = -10_000
+        self._held = []
+        self._table_frames = {}
 
-    def process_frame(self, frame_rgb, frame_meta) -> list[Landing]:
+    def process_frame(
+        self, frame_rgb, frame_meta
+    ) -> list[Landing]:
+
         fid = frame_meta["frame_id"]
-        det = self.det.detect(frame_rgb, frame_meta["width"], frame_meta["height"])
+
+        # 只保存球台模型实际使用的缩小画面，供收尾时对落点做逐帧台面核验。
+        # 模型只在最终候选帧运行，避免每帧做一次 YOLO 推理。
+        h, w = frame_rgb.shape[:2]
+        scale = min(640.0 / w, 640.0 / h)
+        rw, rh = round(w * scale), round(h * scale)
+        self._table_frames[fid] = (
+            cv2.resize(frame_rgb, (rw, rh)), w / rw, h / rh
+        )
+
+        det = self.det.detect(
+            frame_rgb,
+            frame_meta["width"],
+            frame_meta["height"]
+        )
+
         if det and det["conf"] >= CONF_TH:
-            self.traj.append((fid, det["x"], det["y"], det["conf"]))
-        # ch1 解码本身滞后 1 帧；再等 2 个轨迹点确认局部极大
-        return self._emit(need_future=2)
+            self.traj.append(
+                (
+                    fid,
+                    det["x"],
+                    det["y"],
+                    det["conf"]
+                )
+            )
 
-    def finish_video(self, video_meta: VideoMeta) -> list[Landing]:
-        # 尾帧降级：至少 1 个未来点也允许判定，避免丢视频末尾落点
-        return self._emit(need_future=1)
+        self._held.extend(self._emit(need_future=2))
+        return []
 
-    # ── 内部 ────────────────────────────────────────────────────────────────
+    def finish_video(
+        self, video_meta: VideoMeta
+    ) -> list[Landing]:
+
+        self._held.extend(self._emit(need_future=1))
+
+        angle = getattr(video_meta, "angle", None)
+        extra = self.bounce.extra_events(
+            self.traj,
+            list(self._held),
+            angle=angle,
+            image_height=getattr(video_meta, "height", None),
+        )
+        merged = sorted(
+            list(self._held) + list(extra),
+            key=lambda e: int(
+                e["frame_id"] if isinstance(e, dict) else e.frame_id
+            ),
+        )
+        kept = self.bounce.filter_events(
+            merged,
+            self.traj,
+            angle=angle,
+            image_width=getattr(video_meta, "width", None),
+        )
+        events = [
+            e if isinstance(e, Landing)
+            else Landing(
+                frame_id=int(e["frame_id"]),
+                x=float(e["x"]),
+                y=float(e["y"]),
+            )
+            for e in kept
+        ]
+        return self._filter_table_and_discontinuity(events)
+
+    def _filter_table_and_discontinuity(self, events: list[Landing]) -> list[Landing]:
+        """拒绝缺帧后的速度跳变，再用事件帧的球台框检查位置。"""
+        by_fid = {point[0]: i for i, point in enumerate(self.traj)}
+        kept = []
+        for event in events:
+            j = by_fid.get(int(event.frame_id) + 1)
+            if j is not None and 0 < j < len(self.traj) - 1:
+                prev, cur, nxt = self.traj[j - 1:j + 2]
+                gap_after = nxt[0] - cur[0]
+                if gap_after > 1:
+                    speed_before = math.hypot(
+                        cur[1] - prev[1], cur[2] - prev[2]
+                    ) / (cur[0] - prev[0])
+                    speed_after = math.hypot(
+                        nxt[1] - cur[1], nxt[2] - cur[2]
+                    ) / gap_after
+                    if (min(speed_before, speed_after) > 0.5
+                            and max(speed_before, speed_after)
+                            / min(speed_before, speed_after) > 4.0):
+                        continue
+
+            saved = self._table_frames.get(int(event.frame_id))
+            if saved is not None:
+                frame, sx, sy = saved
+                box = self.table_detector.detect(frame)
+                if box is not None and not (
+                    box["x1"] * sx - 50 <= event.x <= box["x2"] * sx + 50
+                    and box["y1"] * sy - 50 <= event.y <= box["y2"] * sy + 50
+                ):
+                    continue
+            kept.append(event)
+        self._table_frames.clear()
+        return kept
+
     def _emit(self, need_future: int) -> list[Landing]:
+
         out: list[Landing] = []
         n = len(self.traj)
-        for j in range(1, n - need_future):  # 保证 traj[j+1..j+need_future] 存在
+
+        for j in range(1, n - need_future):
+
             fid, x, y, conf = self.traj[j]
+
             if fid - self.last_emit < MIN_GAP:
                 continue
+
             prev_y = self.traj[j - 1][2]
             next_y = self.traj[j + 1][2]
-            if (y > prev_y and y >= next_y                       # 局部极大
-                    and (y - prev_y) >= FALL_AMP                  # 之前在下落
-                    and (y - next_y) >= RISE_AMP):                # 之后在反弹
-                # 帧对齐：ch1 解码的是 3 帧栈的中间帧（滞后 1 帧）——traj 点标在
-                # frame_id=f 的位置实际是 f-1 的球位，所以上报 f-1 才是落点所属帧
-                out.append(Landing(frame_id=max(0, fid - 1), x=x, y=y))
+
+            if (
+                y > prev_y
+                and y >= next_y
+                and (y - prev_y) >= FALL_AMP
+                and (y - next_y) >= RISE_AMP
+            ):
+
+                out.append(
+                    Landing(
+                        frame_id=max(0, fid - 1),
+                        x=x,
+                        y=y
+                    )
+                )
+
                 self.last_emit = fid
+
         return out

@@ -1,0 +1,40 @@
+# Member A | local Windows "RTX 5060 acceleration" experiment env (Python 3.11, separate venv).
+# ASCII-ONLY ON PURPOSE: pip's requirement-file decoder falls back to the system
+# locale codec (GBK on this machine) and dies with UnicodeDecodeError on UTF-8
+# Chinese comments. Docs live in A_tools/README_CACHE.md section 8 and A_env_setup.md.
+#
+# This is NOT the submission contract. The evaluation image is sport-base:v1:
+#   py3.10 / torch 2.1.2+cu118 / TensorRT 8.6.1 / onnxruntime-gpu==1.18.1 / numpy 1.26.4
+# The contract ORT (1.18.1) is a CUDA 11.8 build compiled up to sm_90 only, so it
+# cannot use this machine's RTX 5060 (Blackwell sm_120). Installing it into .venv
+# would break the contract, hence a separate venv here.
+#
+# Install:  pwsh -File A_tools\setup_gpu_env.ps1
+
+# --- 1. same versions as .venv (so cached numbers stay comparable) -------------
+numpy==1.26.4
+opencv-python==4.10.0.84
+av==12.3.0
+onnx==1.16.2
+scipy==1.14.1
+tqdm==4.66.5
+Pillow==10.4.0
+pandas==2.2.3
+matplotlib==3.9.2
+
+# --- 2. GPU inference backend: the only deliberate deviation from the contract -
+# 1.22.0 = CUDA 12.x line with sm_120 (Blackwell) kernels.
+# Re-run A_tools/check_gpu_env.py before bumping this.
+onnxruntime-gpu==1.22.0
+
+# --- 3. CUDA/cuDNN runtime from pip wheels (no 3 GB CUDA Toolkit install) -----
+nvidia-cuda-runtime-cu12==12.4.127
+nvidia-cuda-nvrtc-cu12==12.4.127
+nvidia-cublas-cu12==12.4.5.8
+nvidia-cufft-cu12==11.2.1.3
+nvidia-curand-cu12==10.3.5.147
+nvidia-cudnn-cu12==9.8.0.87
+
+# --- 4. deliberately NOT installed --------------------------------------------
+# torch / torchvision  -> training stays in the cloud; cu128 torch just for ONNX is overkill
+# tensorrt             -> Windows TRT is pure liability; the contract is cloud 4090 + TRT 8.6.1
