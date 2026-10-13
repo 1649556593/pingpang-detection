@@ -86,3 +86,9 @@ out/_one/
 # Preserve main branch exclusions
 *.tar
 /results/
+
+# 成员 D 的实验产物：可视化 PNG/MP4 体积大，不入库
+# （台账本身是 D_tools/experiments.csv，那一个要入库）
+/out/mine/
+# 台账的本地自动备份（有 git 历史兜底，不需要入库）
+/D_tools/experiments_history/

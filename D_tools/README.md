@@ -17,6 +17,8 @@
 | `viz_landings.py` | 工具 | 落点可视化（curve / frames / video） |
 | `profile_runtime.py` | 工具 | 运行时分段剖析 |
 | `experiments.py` + `experiments.csv` | 工具 + 台账 | 实验对照表，一行一次实验 |
+| `ablation.py` | 工具 | 消融：`filters`（过滤器 4 组合）/ `arules`（A 的规则候选叠加） |
+| `instr_solution_ablation.py` | 临时件 | 埋点版 Solution，仅为跑消融；**不是提交物** |
 
 ---
 
