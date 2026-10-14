@@ -145,9 +145,12 @@ DEFAULT_CFG: dict = {
     # 全局 5.0：55 个官方真点的 |kink| 最小 5.6，而官方规则报出的一个误报只有 4.3。
     # 它的作用是杀掉"抛球最高点"那类折变极小的假落点（官方规则只看位置峰，会在这里误报）。
     "kink_min": 5.0,
-    # 0° 单独 7.5：该视角真点折变最小 8.8（21 个点），而被删的误报（v000001 帧 56，
-    # 与真落点 f58 是同一个点、早报 2 帧）只有 6.8 ⇒ 阈值落在 (6.8, 8.8) 之间。
-    "kink_min_by_angle": {"0": 7.5},
+    # 0° 单独 7.0：该视角真点折变最小 8.8（21 个点），而被删的误报（v000001 帧 56，
+    # 与真落点 f58 是同一个点、早报 2 帧）只有 6.8 ⇒ 可见验证集上 (6.8, 8.8] 都不掉分。
+    # 2026-10-14 按 A 的消融取 **7.0**（不是 7.5）：验证集 ±0.000（网格里 kink0=7.0 与 7.5
+    #   同分 70.199），训练集 0° 组 +0.157（7.5→7.0）、再往下（5.0）能 +1.424 但验证集要掉 0.579。
+    # 注意：这个值会按 image_height/1080 缩放（720p 上 7.0 → 4.67），见 kink_min_for()。
+    "kink_min_by_angle": {"0": 7.0},
     # ⚠ 下面这条**默认关闭**：训练集 154 段人工标注（2 万个球点）实测**真实球**的单帧
     #   位移最大到 0.151×画面宽，而它要删的"跳点"只有 0.148 ⇒ **两者重叠，物理前提不成立**
     #   （详见 docs §31.7）。理论上会误删真点，另有验证集 0.19% 误删率。曾用 0.13。
@@ -246,15 +249,47 @@ DEFAULT_CFG: dict = {
             #   实测平台 [193.5, 215.1]（最大真点 193.5 < 阈值 ≤ 最小残留误报 215.1），
             #   200 落在平台内、偏紧的一侧；按轨迹 x 跨度归一（相对量）实测**更差**
             #   （v000010 的误报相对位置比 v000019 的真点还靠近中位）⇒ 保留绝对量。
+            #   ── 2026-10-14：**已按消融结论采纳"关闭"**（默认 0）。三条独立证据：
+            #     ① 公开验证集上这条规则**删 0 个**（TP/FP/FN 全不变：83/2/9 → 83/2/9）；
+            #     ② A 的 720p 训练集归因表里它删掉了 **6 个真落点**（0° 组）；
+            #     ③ A 的 16 组消融：关掉它 训练集 0° **+0.622 分**、可见验证集 **±0.000**；
+            #        我的 5 折留出（按 group 分折、配对比较）：**+0.025 F1，每折同向**。
+            #     ⇒ 一条"在能测的数据上零作用、在另一套机位上删真点"的规则，期望贡献为负。
+            #     代码路径保留（置回 200.0 即恢复），但没有任何证据支持恢复它。
             # fold_gap_after：0° 的折点**右侧**取样间隔上限（帧）。0° 视角球在图像上
             #   移动慢，检测一断，右侧那段的"平均速度"就不可信。实测 0° 的误报
             #   v000010 帧 77 右跨 4 帧（左只跨 1 帧），而 0° 所有真点右侧 ≤2 帧 ⇒ 收到 3。
             # env_kink_mult=3.0：env 规则**只对强拐折生效**。证据：18 个被 env 删掉的
             #   点里，16 个强折(|kink|>=15.2)全是误报、唯一一个弱折(13.6)是真点
             #   ⇒ 阈值 15 落在 (13.6, 15.2)。失败方向是"多留一个误报"，代价较小。
+            #   ── 2026-10-14：**env 保留 5.0**（不关），但它是本项目第一号泛化风险。五条候选
+            #     物理判据全部被否证（想给它换个有物理含义的形式，做不到）：
+            #     ① 调 env_max 阈值 —— 无效，A 的 train_01_002 里被误删的真点 f41
+            #        的 env 值**恰好是 0.0**（它正好是 ±8 帧的图像最低点）；
+            #     ② "触台后球必须回升" —— 4 个误报后面的球同样回升（-29~-231px）；
+            #     ③ "球越过球台近端边"（台面框相对位置）—— 误报 0.34~0.83 横跨台面，
+            #        真点里也有 2 个 ≥0.80；
+            #     ④ "球变小了"（成像半径/中位）—— 真点 0.54~1.57 vs 误报 0.68~1.07，重叠；
+            #     ⑤ 量化的"回升/回落比" —— **误报回升得比真点还彻底**（中位 17.7 vs 6.9）。
+            #     成本/收益（两边都有偏，不能单独立论）：
+            #       · 可见验证集：关掉它 −1.80 分（0° F1 0.95 → 0.878）——但它的阈值就是在
+            #         这 5 条上调的 ⇒ 验证集对它天然有利；
+            #       · 训练集 0°（74 条 / 323 点）：关掉它 **+0.097 F1 ≈ +2.4 分**，
+            #         5 折留出**每折同向**（配对 SE 0.032）；"只到末帧"对照组结论不变。
+            #     ⇒ 断点：1.8·p = 2.4·(1−p) ⇒ **p = 57%**
+            #       （p = 隐藏集 0° 与公开同机位的概率）。目前判 p > 57% ⇒ **保留**；
+            #       若 A 人眼核对后发现隐藏集那批 0° 另有其机位，把 env_max 改 0 即可关掉。
+            #     ⚠ 注意它的证据基数一直很小：env_span 12→8 只靠 1 个误报、env_kink_mult 只靠
+            #       1 个真点（代码里原本就写着"留一法给不出正估计 +0.00"）。
             # fold_gap_after=3：0° 折点**右侧**取样间隔上限。证据：0° 带缺口的落点只有 4 个
             #   （3 个真点右侧 <=2 帧、1 个误报 4 帧）⇒ 窗口 (2, 4]。⚠ 证据最薄的一条。
-            "0": {"dx_max": 200.0, "env_max": 5.0, "env_span": 8,
+            # ⚠ 2026-10-14 按 A 的消融结论分档处理（`C_0度消融报告.md`）：
+            #   ① 无损、直接改：dx_max **关闭**（验证集 ±0.000 / 训练集 0° +0.622）；
+            #      0° 折变下限 7.5 → **7.0**（验证集 ±0.000 / 训练集 0° +0.157）；
+            #   ② 有代价、需独立留出集：env_max 暂**保留 5.0**（训练集 +2.395 但验证集 −1.799，
+            #      且 env 的阈值本就是在可见验证集上调的 ⇒ 验证集对 env 天然有利，两边都不能单独立论）；
+            #   ③ 不动：fold_gap_after（训练集 −0.183）。
+            "0": {"dx_max": 0.0, "env_max": 5.0, "env_span": 8,
                   "env_kink_mult": 3.0, "fold_gap_after": 3},
             "45": {},          # 45° 上加任何过滤在留一法下都亏（见 docs §14），保持原样
             "90": {},
@@ -370,14 +405,26 @@ class BounceDetector:
             thr *= float(image_height) / ref
         return thr
 
-    def kink_min_for(self, angle=None) -> float:
-        """按视角取"折变下限"（官方点与补丁点一视同仁，见 DEFAULT_CFG 注释）。"""
+    def kink_min_for(self, angle=None, image_height=None) -> float:
+        """按视角取"折变下限"（官方点与补丁点一视同仁，见 DEFAULT_CFG 注释）。
+
+        ⚠ 2026-10-14 修：**只缩放视角专属值**（当前就是 0° 的 7.0），全局兜底值
+        （5.0）保持原样不动。原因：折变是**像素/帧**量纲，阈值按 1080p 标定；
+        补丁阈值 `threshold_for()` 一直按 height/1080 缩放，视角专属的 kink_min 以前
+        没缩放 ⇒ 720p 上 0° 的阈值偏严 1.5 倍。A 的 train_01_002（720p、0°）里
+        6 个真 GT 点的候选被它全删、9 个候选归零，就是这个 bug 的直接后果。
+        1080p 上系数为 1.0，公开集结果逐字节不变。
+        """
         base = float(self.cfg.get("kink_min") or 0.0)
         table = self.cfg.get("kink_min_by_angle") or {}
         if angle is not None and table:
             d = re.findall(r"\d+", str(angle))
             if d and d[0] in table:
-                return float(table[d[0]])
+                value = float(table[d[0]])
+                ref = float(self.cfg.get("ref_height") or 0)
+                if image_height and ref:          # 只缩放"视角专属"这一档
+                    value *= float(image_height) / ref
+                return value
         return base
 
     # ---- 主接口：给定完整轨迹与已发出的落点，返回要追加的事件 ----
@@ -533,7 +580,7 @@ class BounceDetector:
 
     # ---- 后置过滤（全局规则 + 视角专用规则）----
     def filter_events(self, events: Iterable, traj: list,
-                      angle=None, image_width=None) -> list:
+                      angle=None, image_width=None, image_height=None) -> list:
         """对最终落点列表做过滤（**会剔除部分官方落点**，这是实测的净收益）。
 
         events : 官方落点 + 补丁落点（元素需有 frame_id / x / y）
@@ -563,8 +610,15 @@ class BounceDetector:
             return events
         if image_width:
             dx_max *= float(image_width) / 1920.0
+        # 2026-10-14 修（**只改 0° 这一支**，见 kink_min_for 的说明）：
+        #   0° 专属的 env_max 是像素量纲、按 1080p 标定，720p 上偏严 1.5 倍。
+        #   全局阈值（kink_min 兜底 5.0 / outlier_max_resid / zigzag.min_step）**不动**，
+        #   它们支撑 45°/90° 与公开集的成绩，没有独立证据就不改。
+        #   1080p 上 px=1.0 ⇒ 公开集结果逐字节不变。
+        px = (float(image_height) / float(self.cfg.get("ref_height") or 1080)
+              if image_height else 1.0)
         # ①折变下限 ②单帧位移上限（见 DEFAULT_CFG 的注释）
-        kink_min = self.kink_min_for(angle)
+        kink_min = self.kink_min_for(angle, image_height)
         cap_frac = float(self.cfg.get("speed_cap_frac") or 0.0)
         speed_cap = cap_frac * float(image_width) if (cap_frac > 0 and image_width) else 0.0
         shift = int(self.cfg["frame_offset"])
@@ -608,16 +662,20 @@ class BounceDetector:
                 continue
             # 视角专用 ②：与局部下包络贴合 ⇒ 是球的图像最低点（落地/出界），不是台面触球
             if k is not None and env_max > 0:
+                env_max_px = env_max * px
                 # 但只对**强**拐折生效（见 DEFAULT_CFG 里 env_kink_mult 的注释）：
                 # 弱拐折 + 图像最低点更可能是真触台，不该被这条规则删掉。
                 env_ok = True
                 if env_kink_mult > 0 and 0 < k < len(traj) - 1:
-                    env_ok = abs(kink_value(traj, k)) >= env_kink_mult * self.threshold_for(angle, 1080)
+                    # 这里的门槛也必须用**当前分辨率**的阈值：以前写死 1080，
+                    # 720p 上折变整体小 1/3，写死的门槛等于把"强折"要求放大 1.5 倍。
+                    env_ok = (abs(kink_value(traj, k))
+                              >= env_kink_mult * self.threshold_for(angle, image_height or 1080))
                 if env_ok:
                     lo, hi = max(0, k - span), min(len(traj), k + span + 1)
                     if hi > lo:
                         local_low = max(t[2] for t in traj[lo:hi])
-                        if local_low - float(_g(e, "y")) <= env_max:
+                        if local_low - float(_g(e, "y")) <= env_max_px:
                             continue
             kept.append(e)
 

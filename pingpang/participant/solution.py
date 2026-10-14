@@ -138,7 +138,24 @@ class Solution(BaseSolution):
         #    事件先"扣住"，到 finish_video 统一过滤后一次性返回：
         #    因为 core/runner.py 是**逐帧写出**的，官方事件一旦在 process_frame
         #    里返回就进文件了，之后无法再删。详见 bounce_detector.py 的说明。
-        self.bounce = BounceDetector()
+        #
+        # 实验钩子（2026-10-14 加）：设 PINGPANG_C_CONFIG=<json 文件路径> 可覆盖落点判据的
+        # 配置，用来在训练集上做"关掉某条规则"的 A/B，**不需要改代码**。不设时行为完全不变
+        # （evaluation 默认不设，所以正式提交路径不受影响）。例：
+        #   {"filters": {"reject_vx_reversal": true, "vx_reversal_min": 2.0,
+        #                "zigzag": {"enabled": true},
+        #                "by_angle": {"0": {"dx_max": 200.0, "env_span": 8,
+        #                                   "env_kink_mult": 3.0, "fold_gap_after": 3},
+        #                             "45": {}, "90": {}}}}        # ← 这组就是"关掉 0° env"
+        _cfg_override = None
+        _cfg_path = os.environ.get("PINGPANG_C_CONFIG")
+        if _cfg_path:
+            import json as _json
+            # utf-8-sig：兼容记事本 / PowerShell Set-Content 写出来的带 BOM 的 JSON
+            with open(_cfg_path, encoding="utf-8-sig") as _f:
+                _cfg_override = _json.load(_f)
+            context.info["c_config_override"] = _cfg_path
+        self.bounce = BounceDetector(_cfg_override)
         self._held: list[Landing] = []
         self.table_detector = TableDetector()
 
@@ -207,6 +224,8 @@ class Solution(BaseSolution):
             self.traj,
             angle=angle,
             image_width=getattr(video_meta, "width", None),
+            # 像素单位的过滤阈值要按分辨率缩放（720p/1080p 混跑时阈值必须同量纲）
+            image_height=getattr(video_meta, "height", None),
         )
         events = [
             e if isinstance(e, Landing)

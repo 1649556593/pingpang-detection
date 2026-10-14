@@ -38,8 +38,10 @@ sys.path.insert(0, str(REPO / "pingpang" / "participant"))
 
 # 定稿的分视角拐折阈值（与 bounce_detector.DEFAULT_CFG 一致：0°=5.0）
 PER_ANGLE_K = {"0": 5.0, "45": 18.0, "90": 16.0}
-# 2026-10-13 加"弹道一致性"规则后：FP 13 -> 12（补丁层口径，官方 GT 实测）
-EXPECT = {"tp": 83, "fp": 12, "fn": 9, "f1": 0.887701, "score": 67.509}
+# 2026-10-13 加"弹道一致性"：FP 13 -> 12；2026-10-14 按 A 的消融做两处**验证集零代价**改动：
+#   dx_max 关闭（它删的 3 个误报在补丁层显形：12 -> 15）、0° 折变下限 7.5 -> 7.0（本层无影响）。
+# ⚠ 这一项量的是**补丁层**（台面核验之前）的链，端到端仍是 83/2/9 = 70.513。
+EXPECT = {"tp": 83, "fp": 15, "fn": 9, "f1": 0.873684, "score": 65.852}
 
 
 def check(name: str, ok: bool, detail: str = "") -> bool:
@@ -121,9 +123,9 @@ def run_relaxed_peak_ab() -> bool:
 
     off = metric([])
     on = metric(["0"])
-    ok = off == (81, 12, 11) and on == (83, 12, 9)
+    ok = off == (81, 15, 11) and on == (83, 15, 9)
     return check("0° 放松峰 A/B", ok,
-                 f"关闭 {off} → 打开 {on}（期望 关闭(81,12,11) 打开(83,12,9)）")
+                 f"关闭 {off} → 打开 {on}（期望 关闭(81,15,11) 打开(83,15,9)）")
 
 
 def run_second_pass_ab() -> bool:
@@ -152,9 +154,9 @@ def run_second_pass_ab() -> bool:
 
     off = metric(0.0)
     on = metric(0.6)
-    ok = off == (79, 12, 13) and on == (83, 12, 9)
+    ok = off == (79, 15, 13) and on == (83, 15, 9)
     return check("第二道补充 pass A/B", ok,
-                 f"关闭 {off} → 打开 {on}（期望 关闭(79,12,13) 打开(83,12,9)）")
+                 f"关闭 {off} → 打开 {on}（期望 关闭(79,15,13) 打开(83,15,9)）")
 
 
 def run_dedup_ab() -> bool:
@@ -183,9 +185,9 @@ def run_dedup_ab() -> bool:
 
     off = metric(False)
     on = metric(True)
-    ok = off == (83, 14, 9) and on == (83, 12, 9)
+    ok = off == (83, 17, 9) and on == (83, 15, 9)
     return check("相邻落点去重 A/B", ok,
-                 f"关闭 {off} → 打开 {on}（期望 关闭(83,14,9) 打开(83,12,9)）")
+                 f"关闭 {off} → 打开 {on}（期望 关闭(83,17,9) 打开(83,15,9)）")
 
 
 def run_fold_gap_ab() -> bool:
@@ -214,9 +216,29 @@ def run_fold_gap_ab() -> bool:
 
     off = metric(0)
     on = metric(8)
-    ok = off == (83, 15, 9) and on == (83, 12, 9)
+    ok = off == (83, 18, 9) and on == (83, 15, 9)
     return check("折点取样间隔 A/B", ok,
-                 f"关闭 {off} → 打开 {on}（期望 关闭(83,15,9) 打开(83,12,9)）")
+                 f"关闭 {off} → 打开 {on}（期望 关闭(83,18,9) 打开(83,15,9)）")
+
+
+def run_resolution_scaling() -> bool:
+    """**0° 专属**的像素阈值必须随分辨率缩放（2026-10-14 修的 bug），全局阈值不动。
+
+    补丁阈值 `threshold_for()` 一直按 height/1080 缩放，但视角专属的 `kink_min`（0° = 7.5）
+    按 1080p 标定后不再缩放 ⇒ 720p 上偏严 1.5 倍。A 的 train_01_002（720p、0°）里
+    6 个真 GT 点的候选被 kink_min 全删、9 个候选归零，就是这个 bug。
+    全局兜底值（5.0）不缩放：它支撑 45°/90° 与公开集成绩，没有独立证据不改。
+    1080p 上系数为 1.0，公开集结果逐字节不变。
+    """
+    from bounce_detector import BounceDetector
+    d = BounceDetector()
+    a1080, a720 = d.kink_min_for("0度", 1080), d.kink_min_for("0度", 720)
+    g1080, g720 = d.kink_min_for(None, 1080), d.kink_min_for(None, 720)
+    ok = (abs(a1080 - 7.0) < 1e-9 and abs(a720 - 7.0 * 720 / 1080) < 1e-6
+          and abs(g1080 - 5.0) < 1e-9 and abs(g720 - 5.0) < 1e-9)
+    return check("分辨率缩放（只改 0° 专属阈值）", ok,
+                 f"0° kink_min：1080p {a1080:.3f} → 720p {a720:.3f}；"
+                 f"全局兜底：{g1080:.3f} → {g720:.3f}（保持不动）")
 
 
 def run_zigzag_ab() -> bool:
@@ -297,14 +319,16 @@ def run_credibility_ab() -> bool:
                                               "fold_gap_after": 3},
                                         "45": {}, "90": {}}}}
     cases = [
-        ("全局折变下限（关掉）", {"kink_min": 0.0, "kink_min_by_angle": {}}, (83, 15, 9)),
-        ("0° 折变下限（关掉）", {"kink_min_by_angle": {}}, (83, 13, 9)),
+        # 注意：下面几条的配置没有显式给 by_angle，所以它们走的是**新默认**（dx_max=0）；
+        # 期望值已按"dx_max 关闭后"更新（补丁层口径，端到端不变）。
+        ("全局折变下限（关掉）", {"kink_min": 0.0, "kink_min_by_angle": {}}, (83, 18, 9)),
+        ("0° 折变下限（关掉）", {"kink_min_by_angle": {}}, (83, 16, 9)),
         ("env 强拐折门槛（关掉）", off_env, (82, 12, 10)),
         ("0° 右侧间隔（关掉）", no_fold_after, (83, 13, 9)),
-        ("第二道折点连续性（关掉）", {"second_pass_contiguous": False}, (83, 13, 9)),
+        ("第二道折点连续性（关掉）", {"second_pass_contiguous": False}, (83, 16, 9)),
         # ⚠ 下面这条**已由训练集证否**（真球位移可达 0.151×W > 0.13），默认关闭；
         #   这里只断言"打开它在本机上的效果"，防止有人误开。
-        ("单帧位移上限 0.13（已证否，打开）", {"speed_cap_frac": 0.13}, (83, 11, 9)),
+        ("单帧位移上限 0.13（已证否，打开）", {"speed_cap_frac": 0.13}, (83, 14, 9)),
     ]
     detail, ok = [], True
     for name, off_cfg, want_off in cases:
@@ -313,10 +337,10 @@ def run_credibility_ab() -> bool:
             ok = False
         detail.append(f"{name} 关闭{off}/期望{want_off}")
     on = metric(None)
-    if on != (83, 12, 9):
+    if on != (83, 15, 9):
         ok = False
     return check("数据可信度 A/B", ok,
-                 "；".join(detail) + f"；全部按默认 {on}（期望 (83,12,9)）")
+                 "；".join(detail) + f"；全部按默认 {on}（期望 (83,15,9)）")
 
 
 def run_module_vs_experiment() -> bool:
@@ -407,7 +431,8 @@ def main() -> int:
     print("═══ C 层回归 ═══")
     results = [run_verify(), run_module_vs_experiment(), run_relaxed_peak_ab(),
                run_second_pass_ab(), run_dedup_ab(), run_fold_gap_ab(),
-               run_zigzag_ab(), run_credibility_ab(), run_metrics(), run_selftest()]
+               run_zigzag_ab(), run_resolution_scaling(), run_credibility_ab(),
+               run_metrics(), run_selftest()]
     print("═══ " + ("全部通过" if all(results) else "有失败项，先修再继续") + " ═══")
     return 0 if all(results) else 1
 
