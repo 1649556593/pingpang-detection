@@ -165,6 +165,7 @@ class Solution(BaseSolution):
         self.last_emit = -10_000
         self._held = []
         self._table_frames = {}
+        self._px = 1.0          # 像素量纲阈值的缩放系数（每帧在 process_frame 里更新）
 
     def process_frame(
         self, frame_rgb, frame_meta
@@ -175,6 +176,10 @@ class Solution(BaseSolution):
         # 只保存球台模型实际使用的缩小画面，供收尾时对落点做逐帧台面核验。
         # 模型只在最终候选帧运行，避免每帧做一次 YOLO 推理。
         h, w = frame_rgb.shape[:2]
+        # 2026-10-14：像素量纲的阈值统一按"画面高度/1080"缩放的口子。
+        #   1080p 输入上恒为 1.0 ⇒ 公开集行为逐字节不变（依据：
+        #   C_tools/probes/res_stress.py 的分辨率压力测试）。
+        self._px = (float(h) / 1080.0) if h else 1.0
         scale = min(640.0 / w, 640.0 / h)
         rw, rh = round(w * scale), round(h * scale)
         self._table_frames[fid] = (
@@ -241,6 +246,7 @@ class Solution(BaseSolution):
     def _filter_table_and_discontinuity(self, events: list[Landing]) -> list[Landing]:
         """拒绝缺帧后的速度跳变，再用事件帧的球台框检查位置。"""
         by_fid = {point[0]: i for i, point in enumerate(self.traj)}
+        px = getattr(self, "_px", 1.0)      # 1080p 上 = 1.0
         kept = []
         for event in events:
             j = by_fid.get(int(event.frame_id) + 1)
@@ -254,7 +260,8 @@ class Solution(BaseSolution):
                     speed_after = math.hypot(
                         nxt[1] - cur[1], nxt[2] - cur[2]
                     ) / gap_after
-                    if (min(speed_before, speed_after) > 0.5
+                    # 0.5 px/帧 也是像素量纲：按原画面高度缩放（1080p 上不变）。
+                    if (min(speed_before, speed_after) > 0.5 * px
                             and max(speed_before, speed_after)
                             / min(speed_before, speed_after) > 4.0):
                         continue
@@ -270,11 +277,18 @@ class Solution(BaseSolution):
                 #     实测越下边的只有 2 个误报（越 5.4px / 29.5px）、越右边的只有
                 #     1 个误报（越 34.6px），而真点距下边最近 15.9px、距右边最近 21.4px。
                 #   左边保留原 50px：验证集里没有一个点越过左边界，为降低风险不动它。
-                if box is not None and not (
-                    box["x1"] * sx - 50 <= event.x <= box["x2"] * sx
-                    and box["y1"] * sy - 50 <= event.y <= box["y2"] * sy
-                ):
-                    continue
+                # 2026-10-14：余量是**像素**量纲，按"原画面高度 / 1080"缩放。
+                #   不缩放的话，1280×720 的输入上 50px 相当于 1080p 的 75px（相对更宽），
+                #   2880×1620 上则只相当于 33px（相对更严）——两头都偏。
+                #   **1080p 上系数为 1.0 ⇒ 公开集行为逐字节不变**（依据：
+                #   C_tools/probes/res_stress.py 的分辨率压力测试）。
+                if box is not None:
+                    margin = 50.0 * px
+                    if not (
+                        box["x1"] * sx - margin <= event.x <= box["x2"] * sx
+                        and box["y1"] * sy - margin <= event.y <= box["y2"] * sy
+                    ):
+                        continue
             kept.append(event)
         self._table_frames.clear()
         return kept
@@ -283,6 +297,11 @@ class Solution(BaseSolution):
 
         out: list[Landing] = []
         n = len(self.traj)
+        # 官方判据里的 FALL_AMP / RISE_AMP 是**像素**量纲（标定在 1080p）。
+        # 不缩放的话，720p 输入上 2px 相当于 1080p 的 3px ⇒ 判据偏严、漏发落点；
+        # 1080p 上系数为 1.0，行为不变。
+        px = getattr(self, "_px", 1.0)
+        fall_amp, rise_amp = FALL_AMP * px, RISE_AMP * px
 
         for j in range(1, n - need_future):
 
@@ -297,8 +316,8 @@ class Solution(BaseSolution):
             if (
                 y > prev_y
                 and y >= next_y
-                and (y - prev_y) >= FALL_AMP
-                and (y - next_y) >= RISE_AMP
+                and (y - prev_y) >= fall_amp
+                and (y - next_y) >= rise_amp
             ):
 
                 out.append(

@@ -222,23 +222,27 @@ def run_fold_gap_ab() -> bool:
 
 
 def run_resolution_scaling() -> bool:
-    """**0° 专属**的像素阈值必须随分辨率缩放（2026-10-14 修的 bug），全局阈值不动。
+    """**全部像素量纲阈值**必须随分辨率缩放（2026-10-14 修 + 二修）。
 
-    补丁阈值 `threshold_for()` 一直按 height/1080 缩放，但视角专属的 `kink_min`（0° = 7.5）
-    按 1080p 标定后不再缩放 ⇒ 720p 上偏严 1.5 倍。A 的 train_01_002（720p、0°）里
-    6 个真 GT 点的候选被 kink_min 全删、9 个候选归零，就是这个 bug。
-    全局兜底值（5.0）不缩放：它支撑 45°/90° 与公开集成绩，没有独立证据不改。
-    1080p 上系数为 1.0，公开集结果逐字节不变。
+    第一修只覆盖 0° 专属的 `kink_min`（A 的 train_01_002 给的证据）。
+    分辨率压力测试（`C_tools/probes/res_stress.py`）随后证明同一个量纲错误还在
+    全局兜底 `kink_min`(5.0)、`merge_dist`(60)、`outlier_max_resid`(200)、
+    `dedup_keep_late.dist`(100)、`zigzag.min_step`(40) 和 solution.py 的 50px 台面余量里
+    —— 把公开集仿真缩到 720p，不修要掉 **1.95 分**。
+    **1080p 上系数恒为 1.0 ⇒ 公开集（1920×1080）结果逐字节不变。**
     """
     from bounce_detector import BounceDetector
     d = BounceDetector()
     a1080, a720 = d.kink_min_for("0度", 1080), d.kink_min_for("0度", 720)
     g1080, g720 = d.kink_min_for(None, 1080), d.kink_min_for(None, 720)
+    p1080, p720 = d.px_scale(1080), d.px_scale(720)
     ok = (abs(a1080 - 7.0) < 1e-9 and abs(a720 - 7.0 * 720 / 1080) < 1e-6
-          and abs(g1080 - 5.0) < 1e-9 and abs(g720 - 5.0) < 1e-9)
-    return check("分辨率缩放（只改 0° 专属阈值）", ok,
-                 f"0° kink_min：1080p {a1080:.3f} → 720p {a720:.3f}；"
-                 f"全局兜底：{g1080:.3f} → {g720:.3f}（保持不动）")
+          and abs(g1080 - 5.0) < 1e-9 and abs(g720 - 5.0 * 720 / 1080) < 1e-6
+          and abs(p1080 - 1.0) < 1e-12 and abs(p720 - 720.0 / 1080.0) < 1e-12)
+    return check("分辨率缩放（全部像素量纲阈值）", ok,
+                 f"0° kink_min 1080p {a1080:.3f} → 720p {a720:.3f}；"
+                 f"全局兜底 {g1080:.3f} → {g720:.3f}；"
+                 f"px_scale 1080p {p1080:.3f} → 720p {p720:.4f}")
 
 
 def run_zigzag_ab() -> bool:

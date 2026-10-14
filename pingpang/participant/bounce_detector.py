@@ -386,6 +386,18 @@ class BounceDetector:
                 return float(table[d[0]])
         return base
 
+    def px_scale(self, image_height=None) -> float:
+        """像素量纲阈值的分辨率缩放系数 = image_height / ref_height（缺省 1080）。
+
+        2026-10-14 新增：把"所有长度量纲的阈值都随画面高度缩放"这件事收敛到一个口子，
+        避免以后再漏。**1080p 上恒为 1.0 ⇒ 公开集（1920×1080）行为逐字节不变**；
+        只对非 1080p 的输入生效（依据见 `C_tools/probes/res_stress.py` 的分辨率压力测试）。
+        """
+        ref = float(self.cfg.get("ref_height") or 0)
+        if image_height and ref:
+            return float(image_height) / ref
+        return 1.0
+
     def threshold_for(self, angle=None, image_height=None) -> float:
         """按视角取阈值，再按画面高度归一化。
 
@@ -408,24 +420,27 @@ class BounceDetector:
     def kink_min_for(self, angle=None, image_height=None) -> float:
         """按视角取"折变下限"（官方点与补丁点一视同仁，见 DEFAULT_CFG 注释）。
 
-        ⚠ 2026-10-14 修：**只缩放视角专属值**（当前就是 0° 的 7.0），全局兜底值
-        （5.0）保持原样不动。原因：折变是**像素/帧**量纲，阈值按 1080p 标定；
-        补丁阈值 `threshold_for()` 一直按 height/1080 缩放，视角专属的 kink_min 以前
+        ⚠ 2026-10-14 二修：**两档都按 height/ref_height 缩放**。
+
+        第一修（只缩放视角专属值）的依据：折变是**像素/帧**量纲、按 1080p 标定，
+        补丁阈值 `threshold_for()` 一直按 height/1080 缩放，而视角专属的 kink_min 以前
         没缩放 ⇒ 720p 上 0° 的阈值偏严 1.5 倍。A 的 train_01_002（720p、0°）里
         6 个真 GT 点的候选被它全删、9 个候选归零，就是这个 bug 的直接后果。
-        1080p 上系数为 1.0，公开集结果逐字节不变。
+
+        第二修（把全局兜底值 5.0 也一起缩放）：同一个量纲错误在全局兜底值上一模一样地
+        存在，只是当初没有独立证据、所以留了一档。分辨率压力测试（`probes/res_stress.py`）
+        给出了独立证据：把公开集按比例缩到 720p，现行代码要掉 **1.95 分**；
+        而所有"像素量纲"阈值统一缩放后掉分收敛到 ~0。**1080p 上系数为 1.0 ⇒
+        公开集（1920×1080）结果逐字节不变**，这条修改只对非 1080p 的输入起作用。
         """
         base = float(self.cfg.get("kink_min") or 0.0)
+        px = self.px_scale(image_height)
         table = self.cfg.get("kink_min_by_angle") or {}
         if angle is not None and table:
             d = re.findall(r"\d+", str(angle))
             if d and d[0] in table:
-                value = float(table[d[0]])
-                ref = float(self.cfg.get("ref_height") or 0)
-                if image_height and ref:          # 只缩放"视角专属"这一档
-                    value *= float(image_height) / ref
-                return value
-        return base
+                return float(table[d[0]]) * px
+        return base * px
 
     # ---- 主接口：给定完整轨迹与已发出的落点，返回要追加的事件 ----
     def extra_events(self, traj: list, existing: Iterable,
@@ -447,7 +462,11 @@ class BounceDetector:
 
         thr = self.threshold_for(angle, image_height)
         merge_dt = int(self.cfg["merge_dt"])
-        merge_dist = float(self.cfg["merge_dist"])
+        # 本函数里所有"像素量纲"的阈值统一走这一个口子（1080p 上系数 1.0）。
+        px = self.px_scale(image_height)
+        # merge_dist 是**像素**距离：必须随分辨率缩放，否则 720p 上 60px 相当于
+        # 1080p 的 90px（相对更宽）⇒ 会把两次真实触台并成一次。1080p 上系数 1.0。
+        merge_dist = float(self.cfg["merge_dist"]) * px
         min_gap = int(self.cfg["min_gap"])
         shift = int(self.cfg["frame_offset"])
         _d = re.findall(r"\d+", str(angle)) if angle is not None else []
@@ -509,8 +528,10 @@ class BounceDetector:
         # 独立成一路：不与 kink 候选共享最小间隔预算（实测两者都有效，且这类候选极少）。
         views = self.cfg.get("relaxed_peak_views") or []
         if key in views:
-            fmin = float(self.cfg.get("relaxed_peak_fall_min") or 2.0)
-            rmin = float(self.cfg.get("relaxed_peak_rise_min") or 1.0)
+            # 这两个是**像素**幅度（与官方 FALL_AMP/RISE_AMP 对齐）：不缩放的话，
+            # 720p 上 2px 相当于 1080p 的 3px ⇒ 补丁候选变少。1080p 上系数 1.0。
+            fmin = float(self.cfg.get("relaxed_peak_fall_min") or 2.0) * px
+            rmin = float(self.cfg.get("relaxed_peak_rise_min") or 1.0) * px
             # 去重基准要用**最终存活**的落点（existing + 通过筛选的补丁点），
             # 不能用 taken —— 它还留着被 conf/连续性筛掉的那些点。
             taken = ([(float(_g(e, "frame_id")), float(_g(e, "x")), float(_g(e, "y")))
@@ -680,7 +701,9 @@ class BounceDetector:
             kept.append(e)
 
         # 最后一道：台面几何离群剔除（用**该视频自己的预测**鲁棒拟合台面线）
-        max_resid = float(self.cfg.get("outlier_max_resid") or 0.0)
+        # 台面离群残差是**像素**量纲：不缩放的话，720p 上 200px 相对更严（相当于
+        # 1080p 的 300px 残差都不给过）⇒ 会删掉真点；高分辨率下同理反过来。
+        max_resid = float(self.cfg.get("outlier_max_resid") or 0.0) * px
         min_n = int(self.cfg.get("outlier_min_points") or 0)
         if max_resid > 0 and len(kept) >= max(min_n, 3):
             kept = _drop_table_outliers(kept, max_resid)
@@ -705,7 +728,7 @@ class BounceDetector:
         dd = self.cfg.get("dedup_keep_late") or {}
         if dd.get("enabled", True):
             dt = int(dd.get("dt", 2))
-            dist = float(dd.get("dist", 100.0))
+            dist = float(dd.get("dist", 100.0)) * px      # 像素距离，随分辨率缩放
             squeezed: list = []
             for e in sorted(kept, key=lambda z: int(_g(z, "frame_id"))):
                 if squeezed:
@@ -722,7 +745,7 @@ class BounceDetector:
         # （见 DEFAULT_CFG 里 zigzag 的注释；只做删除，放在链尾不影响前面的结果）
         if zz_on:
             window = int(zz.get("window", 6))
-            min_step = float(zz.get("min_step", 40.0))
+            min_step = float(zz.get("min_step", 40.0)) * px   # 像素位移，随分辨率缩放
             limit = int(zz.get("max_reversals", 3))
             kept = [e for e in kept
                     if _reversal_count(traj, int(_g(e, "frame_id")) - shift,
