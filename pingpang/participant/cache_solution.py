@@ -40,9 +40,13 @@ import json
 import os
 from pathlib import Path
 
+import cv2
+
 from core.types import RunContext, VideoMeta
 
+from .bounce_detector import BounceDetector
 from .solution import Solution as _RefSolution
+from .table_detector import TableDetector
 
 REPO = Path(__file__).resolve().parent.parent.parent
 CACHE_ROOT = REPO / "A_tools" / "cache"
@@ -124,17 +128,37 @@ class Solution(_RefSolution):
         self._model = None
         self.traj: list[tuple[int, float, float, float]] = []
         self.last_emit = -10_000
+        # 与官方 Solution 对齐：这些状态由 `solution.py` 的 prepare() 建立，
+        # 本类覆写了 prepare()，必须**逐项照建**，否则 finish_video() 会崩
+        # （2026-10-14 D 本地端到端实测：缺 _held / bounce / table_detector
+        #   会让 15 条验证集全部失败）。详见 D_tools/delivery 说明。
+        self._held: list = []
+        self.bounce = BounceDetector()
+        self.table_detector = TableDetector()
 
     def reset(self, video_meta: VideoMeta) -> None:
         # 每个视频换一本"本子"；不走官方 det.reset()（缓存不需要预热缓冲）
         self._model = _CacheModel(video_meta.video_id, self._cache_dir, self._score_th)
         self.traj = []
         self.last_emit = -10_000
+        self._held = []
+        self._table_frames = {}
 
     def process_frame(self, frame_rgb, frame_meta) -> list:
-        # 与官方逐行等价，唯一差别：det 换成缓存取数（不做任何预处理/推理）
+        # 与官方 Solution.process_frame 逐行对齐，唯一差别：det 换成缓存取数
+        # （不做任何预处理/推理）。注意**仍要保存球台核验用的缩略帧**，
+        # 否则 finish_video 里的台面核验会被静默跳过、结果与官方不再等价。
         fid = frame_meta["frame_id"]
+        h, w = frame_rgb.shape[:2]
+        scale = min(640.0 / w, 640.0 / h)
+        rw, rh = round(w * scale), round(h * scale)
+        self._table_frames[fid] = (
+            cv2.resize(frame_rgb, (rw, rh)), w / rw, h / rh
+        )
         det = self._model.next_detection()
         if det and det["conf"] >= self._conf_th:
             self.traj.append((fid, det["x"], det["y"], det["conf"]))
-        return self._emit(need_future=2)
+        # 与官方一致：事件先"扣住"，等 finish_video 统一过滤后一次性返回。
+        # （旧版这里直接 `return self._emit(...)`，会把未经过滤的事件立刻写进文件。）
+        self._held.extend(self._emit(need_future=2))
+        return []

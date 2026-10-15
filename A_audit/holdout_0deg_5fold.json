@@ -1,0 +1,130 @@
+{
+ "frozen_at": "2026-10-15",
+ "code_ver": "eb2335e",
+ "algorithm": "贪心：按 group 点数降序，逐个放进当前点数最小的折",
+ "holdout_fold": 0,
+ "folds": [
+  {
+   "groups": [
+    "train_23",
+    "train_06"
+   ],
+   "vids": [
+    "train_23_001",
+    "train_23_002",
+    "train_23_003",
+    "train_23_004",
+    "train_23_005",
+    "train_23_006",
+    "train_23_007",
+    "train_06_001",
+    "train_06_002",
+    "train_06_003",
+    "train_06_004",
+    "train_06_005",
+    "train_06_006",
+    "train_06_007"
+   ],
+   "pts": 79
+  },
+  {
+   "groups": [
+    "train_12",
+    "train_18"
+   ],
+   "vids": [
+    "train_12_001",
+    "train_12_002",
+    "train_12_003",
+    "train_12_004",
+    "train_12_005",
+    "train_12_006",
+    "train_12_007",
+    "train_12_008",
+    "train_18_001",
+    "train_18_002",
+    "train_18_003",
+    "train_18_004",
+    "train_18_005",
+    "train_18_006",
+    "train_18_007"
+   ],
+   "pts": 59
+  },
+  {
+   "groups": [
+    "train_01",
+    "train_00",
+    "train_19"
+   ],
+   "vids": [
+    "train_01_001",
+    "train_01_002",
+    "train_01_003",
+    "train_01_004",
+    "train_01_005",
+    "train_01_006",
+    "train_01_007",
+    "train_00_001",
+    "train_00_002",
+    "train_00_003",
+    "train_00_004",
+    "train_00_005",
+    "train_00_006",
+    "train_00_007",
+    "train_19_001",
+    "train_19_003",
+    "train_19_005",
+    "train_19_007"
+   ],
+   "pts": 67
+  },
+  {
+   "groups": [
+    "train_07",
+    "train_08"
+   ],
+   "vids": [
+    "train_07_001",
+    "train_07_002",
+    "train_07_003",
+    "train_07_004",
+    "train_07_005",
+    "train_07_006",
+    "train_07_007",
+    "train_08_001",
+    "train_08_002",
+    "train_08_003",
+    "train_08_004",
+    "train_08_006",
+    "train_08_007"
+   ],
+   "pts": 57
+  },
+  {
+   "groups": [
+    "train_14",
+    "train_15"
+   ],
+   "vids": [
+    "train_14_001",
+    "train_14_002",
+    "train_14_003",
+    "train_14_004",
+    "train_14_005",
+    "train_14_006",
+    "train_14_007",
+    "train_15_001",
+    "train_15_002",
+    "train_15_003",
+    "train_15_004",
+    "train_15_005",
+    "train_15_006",
+    "train_15_007"
+   ],
+   "pts": 61
+  }
+ ],
+ "total_points": 323,
+ "total_videos": 74
+}
