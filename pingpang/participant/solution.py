@@ -15,6 +15,8 @@
 
 import math
 import os
+import logging
+import re
 from pathlib import Path
 
 import cv2
@@ -26,6 +28,9 @@ from .base_solution import BaseSolution
 from .ball_detector import BallDetector
 from .bounce_detector import BounceDetector
 from .table_detector import TableDetector
+
+
+LOGGER = logging.getLogger(__name__)
 
 
 # 保留官方原来的落点判断参数
@@ -166,6 +171,18 @@ class Solution(BaseSolution):
         self._held = []
         self._table_frames = {}
         self._px = 1.0          # 像素量纲阈值的缩放系数（每帧在 process_frame 里更新）
+
+        # 2026-10-15 加（成员 D 提出）：`angle` 解析不出数字时，0°/45°/90° 的专用规则会
+        # **静默全部失效**、退回全局阈值——不报错、不崩溃，只是悄悄换了一套规则在跑。
+        # 本机实测：公开集上"失去角度"会让总分从 70.513 掉到 67.276（−3.2 分）。
+        # 这里只做**可见性**（不改任何行为）：真正跑的时候能立刻在日志里看到。
+        angle = getattr(video_meta, "angle", None)
+        if not re.findall(r"\d+", str(angle)):
+            LOGGER.warning(
+                "angle=%r 解析不出数字 ⇒ 0°/45°/90° 专用规则将全部失效、退回全局阈值"
+                "（实测公开集 −3.2 分）。请确认评测入口传进来的 angle 字段格式。",
+                angle,
+            )
 
     def process_frame(
         self, frame_rgb, frame_meta
