@@ -431,11 +431,33 @@ def run_module_vs_experiment() -> bool:
     return ok1 and ok2
 
 
+def run_config_policy() -> bool:
+    """锁定"靠 154 条训练集证据定稿的默认值"——公开集上它们与旧值**逐字节相同**，
+    所以任何 A/B 回归都分辨不出来，只能直接断言配置值本身。
+
+    2026-10-17：0° `fold_gap_after` 3 → 2。依据（成员 A，154 条完整视频复跑）：
+      ① 训练集 0° FP 80 → 76，TP/FN 不变（0° 分 +0.119）；
+      ② 公开集 15 条完整视频预测与 3 时 **SHA256 相同**；
+      ③ 按视频组 5 折留出：五折都选中 2，留出收益 4 折为正 / 1 折持平。
+    ⇒ 这是继"关 0° `dx_max`"之后**第二条两边都不亏**的改动。
+
+    ⚠ 这条断言存在的意义：**别因为"公开集看不出区别"就把它改回 3**。
+    """
+    from bounce_detector import DEFAULT_CFG
+
+    z = ((DEFAULT_CFG.get("filters") or {}).get("by_angle") or {}).get("0") or {}
+    ok = float(z.get("fold_gap_after", -1)) == 2.0 and float(z.get("dx_max", -1)) == 0.0
+    return check("配置政策（训练集证据定稿的默认值）", ok,
+                 f"0° fold_gap_after={z.get('fold_gap_after')}（应 2）/ "
+                 f"dx_max={z.get('dx_max')}（应 0）")
+
+
 def main() -> int:
     print("═══ C 层回归 ═══")
     results = [run_verify(), run_module_vs_experiment(), run_relaxed_peak_ab(),
                run_second_pass_ab(), run_dedup_ab(), run_fold_gap_ab(),
-               run_zigzag_ab(), run_resolution_scaling(), run_credibility_ab(),
+               run_zigzag_ab(), run_resolution_scaling(), run_config_policy(),
+               run_credibility_ab(),
                run_metrics(), run_selftest()]
     print("═══ " + ("全部通过" if all(results) else "有失败项，先修再继续") + " ═══")
     return 0 if all(results) else 1
