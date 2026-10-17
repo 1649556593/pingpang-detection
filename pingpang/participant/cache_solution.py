@@ -128,6 +128,7 @@ class Solution(_RefSolution):
         self._model = None
         self.traj: list[tuple[int, float, float, float]] = []
         self.last_emit = -10_000
+        self._px = 1.0           # 与 solution.py 对齐：像素量纲缩放系数（每帧更新）
         # 与官方 Solution 对齐：这些状态由 `solution.py` 的 prepare() 建立，
         # 本类覆写了 prepare()，必须**逐项照建**，否则 finish_video() 会崩
         # （2026-10-14 D 本地端到端实测：缺 _held / bounce / table_detector
@@ -150,6 +151,7 @@ class Solution(_RefSolution):
         # 否则 finish_video 里的台面核验会被静默跳过、结果与官方不再等价。
         fid = frame_meta["frame_id"]
         h, w = frame_rgb.shape[:2]
+        self._px = (float(h) / 1080.0) if h else 1.0   # 与 solution.py 对齐
         scale = min(640.0 / w, 640.0 / h)
         rw, rh = round(w * scale), round(h * scale)
         self._table_frames[fid] = (
