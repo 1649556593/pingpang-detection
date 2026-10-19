@@ -36,6 +36,8 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from .blurball_decode import decode_heatmap
+
 IN_H, IN_W = 288, 512
 _MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
 _STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
@@ -113,21 +115,48 @@ class BallDetector:
         return self._wrap
 
     def detect(self, frame_rgb: np.ndarray, orig_w: int, orig_h: int) -> dict | None:
-        """返回 {"x","y","conf"}（原分辨率像素）或 None。当前帧结果对应 ch1（滞后 1 帧）。"""
+        """返回球心 + 模糊属性（原分辨率像素）或 None。当前帧结果对应 ch1（滞后 1 帧）。
+
+        2026-10-18 A 改造（论文 arXiv:2509.18387）：
+          · **轨迹点 x/y/conf 保持官方口径**（全 mask 加权质心 + max），
+            这样 C 的事件检测与改造前逐条一致，A 的改动不会引入新的 FP/FN；
+          · 另用“包含峰值的连通域 + PCA + 高斯拟合”给出 x_fine/y_fine 与
+            blur_l/blur_theta（论文 §3.3），只用于最终事件**坐标精修**；
+          · conf_mean 为论文推荐的均值置信度，保留给后续分析。
+        """
         slot = self._n % _SLOTS               # 本帧写进"最老"的那一格（它正好要被顶掉）
         self._normalize(frame_rgb, self._ring[0, slot * 3: slot * 3 + 3])
         self._n += 1
         heat = self._infer(self._stack())[0, OUT_CHANNEL]   # (288,512) sigmoid 已含
+
+        # ① 官方轨迹点：全图 mask 加权质心。这里保留旧实现的逐行写法，
+        #    不引入任何额外几何计算，确保事件集合与改造前逐位一致。
         mask = heat > SCORE_TH
         if not mask.any():
             return None
         ys, xs = np.nonzero(mask)
         w = heat[ys, xs].astype(np.float64)
-        total = w.sum()
+        total = float(w.sum())
+        if total <= 0:
+            return None
         cx = float((xs * w).sum() / total)
         cy = float((ys * w).sum() / total)
+        conf = float(heat[mask].max())
+
+        # ② 论文式属性：主连通域 + PCA + 高斯中心。只进 x_fine / blur_*。
+        fine = decode_heatmap(heat, SCORE_TH, component=True, gauss=True)
+        sx, sy = orig_w / IN_W, orig_h / IN_H
+        if fine is None:
+            fine = {"x_fine": cx, "y_fine": cy, "conf_mean": conf,
+                    "l": 0.0, "theta": 0.0, "area": int(mask.sum())}
         return {
-            "x": cx * orig_w / IN_W,
-            "y": cy * orig_h / IN_H,
-            "conf": float(heat[mask].max()),
+            "x": cx * sx,
+            "y": cy * sy,
+            "conf": conf,
+            "x_fine": fine["x_fine"] * sx,
+            "y_fine": fine["y_fine"] * sy,
+            "conf_mean": fine["conf_mean"],
+            "blur_l": fine["l"] * sx,          # 半长（原图像素）
+            "blur_theta": fine["theta"],       # 弧度
+            "area": fine["area"],
         }

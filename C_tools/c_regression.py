@@ -38,7 +38,10 @@ sys.path.insert(0, str(REPO / "pingpang" / "participant"))
 
 # 定稿的分视角拐折阈值（与 bounce_detector.DEFAULT_CFG 一致：0°=5.0）
 PER_ANGLE_K = {"0": 5.0, "45": 18.0, "90": 16.0}
-EXPECT = {"tp": 83, "fp": 13, "fn": 9, "f1": 0.882979, "score": 67.255}
+# 2026-10-13 加"弹道一致性"：FP 13 -> 12；2026-10-14 按 A 的消融做两处**验证集零代价**改动：
+#   dx_max 关闭（它删的 3 个误报在补丁层显形：12 -> 15）、0° 折变下限 7.5 -> 7.0（本层无影响）。
+# ⚠ 这一项量的是**补丁层**（台面核验之前）的链，端到端仍是 83/2/9 = 70.513。
+EXPECT = {"tp": 83, "fp": 15, "fn": 9, "f1": 0.873684, "score": 65.852}
 
 
 def check(name: str, ok: bool, detail: str = "") -> bool:
@@ -120,9 +123,9 @@ def run_relaxed_peak_ab() -> bool:
 
     off = metric([])
     on = metric(["0"])
-    ok = off == (81, 13, 11) and on == (83, 13, 9)
+    ok = off == (81, 15, 11) and on == (83, 15, 9)
     return check("0° 放松峰 A/B", ok,
-                 f"关闭 {off} → 打开 {on}（期望 关闭(81,13,11) 打开(83,13,9)）")
+                 f"关闭 {off} → 打开 {on}（期望 关闭(81,15,11) 打开(83,15,9)）")
 
 
 def run_second_pass_ab() -> bool:
@@ -151,9 +154,9 @@ def run_second_pass_ab() -> bool:
 
     off = metric(0.0)
     on = metric(0.6)
-    ok = off == (79, 13, 13) and on == (83, 13, 9)
+    ok = off == (79, 15, 13) and on == (83, 15, 9)
     return check("第二道补充 pass A/B", ok,
-                 f"关闭 {off} → 打开 {on}（期望 关闭(79,13,13) 打开(83,13,9)）")
+                 f"关闭 {off} → 打开 {on}（期望 关闭(79,15,13) 打开(83,15,9)）")
 
 
 def run_dedup_ab() -> bool:
@@ -182,9 +185,9 @@ def run_dedup_ab() -> bool:
 
     off = metric(False)
     on = metric(True)
-    ok = off == (83, 15, 9) and on == (83, 13, 9)
+    ok = off == (83, 17, 9) and on == (83, 15, 9)
     return check("相邻落点去重 A/B", ok,
-                 f"关闭 {off} → 打开 {on}（期望 关闭(83,15,9) 打开(83,13,9)）")
+                 f"关闭 {off} → 打开 {on}（期望 关闭(83,17,9) 打开(83,15,9)）")
 
 
 def run_fold_gap_ab() -> bool:
@@ -213,9 +216,76 @@ def run_fold_gap_ab() -> bool:
 
     off = metric(0)
     on = metric(8)
-    ok = off == (83, 16, 9) and on == (83, 13, 9)
+    ok = off == (83, 18, 9) and on == (83, 15, 9)
     return check("折点取样间隔 A/B", ok,
-                 f"关闭 {off} → 打开 {on}（期望 关闭(83,16,9) 打开(83,13,9)）")
+                 f"关闭 {off} → 打开 {on}（期望 关闭(83,18,9) 打开(83,15,9)）")
+
+
+def run_resolution_scaling() -> bool:
+    """**全部像素量纲阈值**必须随分辨率缩放（2026-10-14 修 + 二修）。
+
+    第一修只覆盖 0° 专属的 `kink_min`（A 的 train_01_002 给的证据）。
+    分辨率压力测试（`C_tools/probes/res_stress.py`）随后证明同一个量纲错误还在
+    全局兜底 `kink_min`(5.0)、`merge_dist`(60)、`outlier_max_resid`(200)、
+    `dedup_keep_late.dist`(100)、`zigzag.min_step`(40) 和 solution.py 的 50px 台面余量里
+    —— 把公开集仿真缩到 720p，不修要掉 **1.95 分**。
+    **1080p 上系数恒为 1.0 ⇒ 公开集（1920×1080）结果逐字节不变。**
+    """
+    from bounce_detector import BounceDetector
+    d = BounceDetector()
+    a1080, a720 = d.kink_min_for("0度", 1080), d.kink_min_for("0度", 720)
+    g1080, g720 = d.kink_min_for(None, 1080), d.kink_min_for(None, 720)
+    p1080, p720 = d.px_scale(1080), d.px_scale(720)
+    ok = (abs(a1080 - 7.0) < 1e-9 and abs(a720 - 7.0 * 720 / 1080) < 1e-6
+          and abs(g1080 - 5.0) < 1e-9 and abs(g720 - 5.0 * 720 / 1080) < 1e-6
+          and abs(p1080 - 1.0) < 1e-12 and abs(p720 - 720.0 / 1080.0) < 1e-12)
+    return check("分辨率缩放（全部像素量纲阈值）", ok,
+                 f"0° kink_min 1080p {a1080:.3f} → 720p {a720:.3f}；"
+                 f"全局兜底 {g1080:.3f} → {g720:.3f}；"
+                 f"px_scale 1080p {p1080:.3f} → 720p {p720:.4f}")
+
+
+def run_zigzag_ab() -> bool:
+    """A/B 校验"弹道一致性"（球不会在十几帧里来回折返多次）：关掉 83/13/9，打开 83/12/9。
+
+    依据：86 个最终落点里 83 个**真点**的"大折返"次数最大是 2，
+    唯一达到 4 次的是 v000085 帧 154 那个误报（检测点在一簇位置之间来回跳）。
+    安全条件"真点 < 4 次"在 5 组 × 2 半集上全部成立（余量 2）。
+    """
+    from c_conf_filter import build, match_count
+    from c_pipeline import angle_map
+    from c_replay import load_baseline_pred, load_cache
+    from bounce_detector import BounceDetector
+
+    _d, gt, _a = build()
+    cache, base, am = load_cache(), load_baseline_pred(), angle_map()
+
+    def filters(enabled):
+        return {"reject_vx_reversal": True, "vx_reversal_min": 2.0,
+                "zigzag": {"enabled": enabled},
+                "by_angle": {"0": {"dx_max": 200.0, "env_max": 5.0, "env_span": 8,
+                                   "env_kink_mult": 3.0, "fold_gap_after": 3},
+                             "45": {}, "90": {}}}
+
+    def metric(enabled):
+        det = BounceDetector({"filters": filters(enabled)})
+        tp = fn = n = 0
+        for vid in sorted(cache):
+            traj = [(r["fid"], r["x"], r["y"], r["conf"]) for r in cache[vid]["recs"]
+                    if not r.get("none") and float(r.get("conf", 0)) >= 0.75]
+            ex = det.extra_events(traj, base.get(vid, []), angle=am[vid], image_height=1080)
+            final = det.filter_events(sorted(list(base.get(vid, [])) + list(ex),
+                                             key=lambda e: e["frame_id"]),
+                                      traj, angle=am[vid], image_width=1920)
+            t = match_count(final, gt.get(vid, []))
+            n += len(final); tp += t; fn += len(gt.get(vid, [])) - t
+        return tp, n - tp, fn
+
+    off = metric(False)
+    on = metric(True)
+    ok = off == (83, 13, 9) and on == (83, 12, 9)
+    return check("弹道一致性 A/B", ok,
+                 f"关闭 {off} → 打开 {on}（期望 关闭(83,13,9) 打开(83,12,9)）")
 
 
 def run_credibility_ab() -> bool:
@@ -253,14 +323,16 @@ def run_credibility_ab() -> bool:
                                               "fold_gap_after": 3},
                                         "45": {}, "90": {}}}}
     cases = [
-        ("全局折变下限（关掉）", {"kink_min": 0.0, "kink_min_by_angle": {}}, (83, 16, 9)),
-        ("0° 折变下限（关掉）", {"kink_min_by_angle": {}}, (83, 14, 9)),
-        ("env 强拐折门槛（关掉）", off_env, (82, 13, 10)),
-        ("0° 右侧间隔（关掉）", no_fold_after, (83, 14, 9)),
-        ("第二道折点连续性（关掉）", {"second_pass_contiguous": False}, (83, 14, 9)),
+        # 注意：下面几条的配置没有显式给 by_angle，所以它们走的是**新默认**（dx_max=0）；
+        # 期望值已按"dx_max 关闭后"更新（补丁层口径，端到端不变）。
+        ("全局折变下限（关掉）", {"kink_min": 0.0, "kink_min_by_angle": {}}, (83, 18, 9)),
+        ("0° 折变下限（关掉）", {"kink_min_by_angle": {}}, (83, 16, 9)),
+        ("env 强拐折门槛（关掉）", off_env, (82, 12, 10)),
+        ("0° 右侧间隔（关掉）", no_fold_after, (83, 13, 9)),
+        ("第二道折点连续性（关掉）", {"second_pass_contiguous": False}, (83, 16, 9)),
         # ⚠ 下面这条**已由训练集证否**（真球位移可达 0.151×W > 0.13），默认关闭；
         #   这里只断言"打开它在本机上的效果"，防止有人误开。
-        ("单帧位移上限 0.13（已证否，打开）", {"speed_cap_frac": 0.13}, (83, 11, 9)),
+        ("单帧位移上限 0.13（已证否，打开）", {"speed_cap_frac": 0.13}, (83, 14, 9)),
     ]
     detail, ok = [], True
     for name, off_cfg, want_off in cases:
@@ -269,10 +341,10 @@ def run_credibility_ab() -> bool:
             ok = False
         detail.append(f"{name} 关闭{off}/期望{want_off}")
     on = metric(None)
-    if on != (83, 13, 9):
+    if on != (83, 15, 9):
         ok = False
     return check("数据可信度 A/B", ok,
-                 "；".join(detail) + f"；全部按默认 {on}（期望 (83,13,9)）")
+                 "；".join(detail) + f"；全部按默认 {on}（期望 (83,15,9)）")
 
 
 def run_module_vs_experiment() -> bool:
@@ -324,6 +396,7 @@ def run_module_vs_experiment() -> bool:
                            "kink_min_by_angle": {},
                            "speed_cap_frac": 0.0,
                            "filters": {"reject_vx_reversal": True, "vx_reversal_min": 2.0,
+                                       "zigzag": {"enabled": False},
                                        "by_angle": {"0": {"dx_max": 200.0, "env_max": 5.0,
                                                           "env_span": 8, "env_kink_mult": 3.0},
                                                     "45": {}, "90": {}}}})
@@ -358,11 +431,34 @@ def run_module_vs_experiment() -> bool:
     return ok1 and ok2
 
 
+def run_config_policy() -> bool:
+    """锁定"靠 154 条训练集证据定稿的默认值"——公开集上它们与旧值**逐字节相同**，
+    所以任何 A/B 回归都分辨不出来，只能直接断言配置值本身。
+
+    2026-10-17：0° `fold_gap_after` 3 → 2。依据（成员 A，154 条完整视频复跑）：
+      ① 训练集 0° FP 80 → 76，TP/FN 不变（0° 分 +0.119）；
+      ② 公开集 15 条完整视频预测与 3 时 **SHA256 相同**；
+      ③ 按视频组 5 折留出：五折都选中 2，留出收益 4 折为正 / 1 折持平。
+    ⇒ 这是继"关 0° `dx_max`"之后**第二条两边都不亏**的改动。
+
+    ⚠ 这条断言存在的意义：**别因为"公开集看不出区别"就把它改回 3**。
+    """
+    from bounce_detector import DEFAULT_CFG
+
+    z = ((DEFAULT_CFG.get("filters") or {}).get("by_angle") or {}).get("0") or {}
+    ok = float(z.get("fold_gap_after", -1)) == 2.0 and float(z.get("dx_max", -1)) == 0.0
+    return check("配置政策（训练集证据定稿的默认值）", ok,
+                 f"0° fold_gap_after={z.get('fold_gap_after')}（应 2）/ "
+                 f"dx_max={z.get('dx_max')}（应 0）")
+
+
 def main() -> int:
     print("═══ C 层回归 ═══")
     results = [run_verify(), run_module_vs_experiment(), run_relaxed_peak_ab(),
                run_second_pass_ab(), run_dedup_ab(), run_fold_gap_ab(),
-               run_credibility_ab(), run_metrics(), run_selftest()]
+               run_zigzag_ab(), run_resolution_scaling(), run_config_policy(),
+               run_credibility_ab(),
+               run_metrics(), run_selftest()]
     print("═══ " + ("全部通过" if all(results) else "有失败项，先修再继续") + " ═══")
     return 0 if all(results) else 1
 

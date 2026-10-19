@@ -1,0 +1,16 @@
+{
+  "segments": 401,
+  "position_only": {
+    "n": 4010,
+    "mean": 80.86,
+    "median": 36.86,
+    "p90": 184.03
+  },
+  "position_blur": {
+    "n": 4010,
+    "mean": 51.0,
+    "median": 23.43,
+    "p90": 122.59
+  },
+  "improved_points": 2659
+}
